@@ -777,377 +777,549 @@
     </div>
 
     <script>
- // ========== ОСНОВНОЙ JAVASCRIPT ==========
-
-// Темная тема
-const themeToggle = document.getElementById('themeToggle');
-const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
-
-if (localStorage.getItem('theme') === 'dark' || 
-    (localStorage.getItem('theme') === null && prefersDarkScheme.matches)) {
-    document.body.classList.add('dark-theme');
-    themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
-}
-
-themeToggle.addEventListener('click', () => {
-    document.body.classList.toggle('dark-theme');
-    const isDark = document.body.classList.contains('dark-theme');
-    localStorage.setItem('theme', isDark ? 'dark' : 'light');
-    themeToggle.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
-});
-
-// Мобильное меню
-const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-const navMenu = document.querySelector('.nav-menu');
-
-mobileMenuBtn.addEventListener('click', () => {
-    navMenu.classList.toggle('active');
-    mobileMenuBtn.innerHTML = navMenu.classList.contains('active') 
-        ? '<i class="fas fa-times"></i>' 
-        : '<i class="fas fa-bars"></i>';
-});
-
-// Закрыть меню при клике на ссылку
-document.querySelectorAll('.nav-menu a').forEach(link => {
-    link.addEventListener('click', () => {
-        navMenu.classList.remove('active');
-        mobileMenuBtn.innerHTML = '<i class="fas fa-bars"></i>';
-    });
-});
-
-// Слайдер героя
-const slides = document.querySelectorAll('.slide');
-const dots = document.querySelectorAll('.dot');
-const prevSlideBtn = document.querySelector('.prev-slide');
-const nextSlideBtn = document.querySelector('.next-slide');
-let currentSlide = 0;
-
-function showSlide(index) {
-    slides.forEach(slide => slide.classList.remove('active'));
-    dots.forEach(dot => dot.classList.remove('active'));
+    // ========== ОСНОВНОЙ JAVASCRIPT ==========
     
-    currentSlide = (index + slides.length) % slides.length;
-    slides[currentSlide].classList.add('active');
-    dots[currentSlide].classList.add('active');
-}
-
-dots.forEach((dot, index) => {
-    dot.addEventListener('click', () => showSlide(index));
-});
-
-prevSlideBtn.addEventListener('click', () => showSlide(currentSlide - 1));
-nextSlideBtn.addEventListener('click', () => showSlide(currentSlide + 1));
-
-// Автопереключение слайдов
-let slideInterval = setInterval(() => showSlide(currentSlide + 1), 5000);
-
-// Остановить автопереключение при наведении
-const heroSlider = document.querySelector('.hero-slider');
-heroSlider.addEventListener('mouseenter', () => clearInterval(slideInterval));
-heroSlider.addEventListener('mouseleave', () => {
-    slideInterval = setInterval(() => showSlide(currentSlide + 1), 5000);
-});
-
-// Кнопка "Наверх"
-const scrollToTopBtn = document.getElementById('scrollToTopBtn');
-
-window.addEventListener('scroll', () => {
-    if (window.pageYOffset > 300) {
-        scrollToTopBtn.classList.add('visible');
-    } else {
-        scrollToTopBtn.classList.remove('visible');
+    // Темная тема
+    const themeToggle = document.getElementById('themeToggle');
+    const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
+    
+    if (localStorage.getItem('theme') === 'dark' || 
+        (localStorage.getItem('theme') === null && prefersDarkScheme.matches)) {
+        document.body.classList.add('dark-theme');
+        themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
     }
-});
-
-scrollToTopBtn.addEventListener('click', () => {
-    window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
+    
+    themeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark-theme');
+        const isDark = document.body.classList.contains('dark-theme');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        themeToggle.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
     });
-});
-
-// Cookies уведомление
-const cookiesNotice = document.getElementById('cookiesNotice');
-const acceptCookiesBtn = document.getElementById('acceptCookies');
-
-if (!localStorage.getItem('cookiesAccepted')) {
-    setTimeout(() => {
-        cookiesNotice.classList.remove('hidden');
-    }, 2000);
-} else {
-    cookiesNotice.classList.add('hidden');
-}
-
-acceptCookiesBtn.addEventListener('click', () => {
-    localStorage.setItem('cookiesAccepted', 'true');
-    cookiesNotice.classList.add('hidden');
-});
-
-// Анимация при скролле
-const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
-};
-
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add('fade-in');
+    
+    // Мобильное меню
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const navMenu = document.querySelector('.nav-menu');
+    
+    mobileMenuBtn.addEventListener('click', () => {
+        navMenu.classList.toggle('active');
+        mobileMenuBtn.innerHTML = navMenu.classList.contains('active') 
+            ? '<i class="fas fa-times"></i>' 
+            : '<i class="fas fa-bars"></i>';
+    });
+    
+    // Закрыть меню при клике на ссылку
+    document.querySelectorAll('.nav-menu a').forEach(link => {
+        link.addEventListener('click', () => {
+            navMenu.classList.remove('active');
+            mobileMenuBtn.innerHTML = '<i class="fas fa-bars"></i>';
+        });
+    });
+    
+    // Слайдер героя
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.dot');
+    const prevSlideBtn = document.querySelector('.prev-slide');
+    const nextSlideBtn = document.querySelector('.next-slide');
+    let currentSlide = 0;
+    
+    function showSlide(index) {
+        slides.forEach(slide => slide.classList.remove('active'));
+        dots.forEach(dot => dot.classList.remove('active'));
+        
+        currentSlide = (index + slides.length) % slides.length;
+        slides[currentSlide].classList.add('active');
+        dots[currentSlide].classList.add('active');
+    }
+    
+    dots.forEach((dot, index) => {
+        dot.addEventListener('click', () => showSlide(index));
+    });
+    
+    prevSlideBtn.addEventListener('click', () => showSlide(currentSlide - 1));
+    nextSlideBtn.addEventListener('click', () => showSlide(currentSlide + 1));
+    
+    // Автопереключение слайдов
+    let slideInterval = setInterval(() => showSlide(currentSlide + 1), 5000);
+    
+    // Остановить автопереключение при наведении
+    const heroSlider = document.querySelector('.hero-slider');
+    heroSlider.addEventListener('mouseenter', () => clearInterval(slideInterval));
+    heroSlider.addEventListener('mouseleave', () => {
+        slideInterval = setInterval(() => showSlide(currentSlide + 1), 5000);
+    });
+    
+    // Кнопка "Наверх"
+    const scrollToTopBtn = document.getElementById('scrollToTopBtn');
+    
+    window.addEventListener('scroll', () => {
+        if (window.pageYOffset > 300) {
+            scrollToTopBtn.classList.add('visible');
+        } else {
+            scrollToTopBtn.classList.remove('visible');
         }
     });
-}, observerOptions);
-
-document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
-
-// ========== ВИДЕО МОДАЛЬНОЕ ОКНО ==========
-
-const videoModal = document.getElementById('videoModal');
-const videoLoading = document.getElementById('videoLoading');
-let currentVideoId = '';
-
-// Функция открытия видео модального окна
-function openVideoModal(videoId) {
-    currentVideoId = videoId;
-    videoModal.classList.add('active');
-    document.body.style.overflow = 'hidden';
     
-    // Показать индикатор загрузки
-    videoLoading.style.display = 'flex';
-    
-    // Скрыть все видео
-    document.querySelectorAll('.custom-video').forEach(video => {
-        video.classList.remove('active');
-        video.pause();
-        video.currentTime = 0;
+    scrollToTopBtn.addEventListener('click', () => {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
     });
     
-    // Показать нужное видео
-    const targetVideo = document.getElementById(`${videoId}Video`);
-    if (targetVideo) {
-        // Загрузить видео
-        targetVideo.load();
+    // Cookies уведомление
+    const cookiesNotice = document.getElementById('cookiesNotice');
+    const acceptCookiesBtn = document.getElementById('acceptCookies');
+    
+    if (!localStorage.getItem('cookiesAccepted')) {
+        setTimeout(() => {
+            cookiesNotice.classList.remove('hidden');
+        }, 2000);
+    } else {
+        cookiesNotice.classList.add('hidden');
+    }
+    
+    acceptCookiesBtn.addEventListener('click', () => {
+        localStorage.setItem('cookiesAccepted', 'true');
+        cookiesNotice.classList.add('hidden');
+    });
+    
+    // Анимация при скролле
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('fade-in');
+            }
+        });
+    }, observerOptions);
+    
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+    
+    // ========== ВИДЕО МОДАЛЬНОЕ ОКНО ==========
+    
+    const videoModal = document.getElementById('videoModal');
+    const videoLoading = document.getElementById('videoLoading');
+    let currentVideoId = '';
+    
+    // Функция открытия видео модального окна
+    function openVideoModal(videoId) {
+        currentVideoId = videoId;
+        videoModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
         
-        // Когда видео загружено, скрыть индикатор загрузки и показать видео
-        targetVideo.addEventListener('loadeddata', function() {
-            videoLoading.style.display = 'none';
-            targetVideo.classList.add('active');
-            // Автовоспроизведение
-            targetVideo.play().catch(e => {
-                console.log('Автовоспроизведение не сработало, пользователь должен нажать play');
-            });
+        // Показать индикатор загрузки
+        videoLoading.style.display = 'flex';
+        
+        // Скрыть все видео
+        document.querySelectorAll('.custom-video').forEach(video => {
+            video.classList.remove('active');
+            video.pause();
+            video.currentTime = 0;
         });
         
-        // Обработчик ошибки загрузки видео
-        targetVideo.addEventListener('error', function() {
+        // Показать нужное видео
+        const targetVideo = document.getElementById(`${videoId}Video`);
+        if (targetVideo) {
+            // Загрузить видео
+            targetVideo.load();
+            
+            // Когда видео загружено, скрыть индикатор загрузки и показать видео
+            targetVideo.addEventListener('loadeddata', function() {
+                videoLoading.style.display = 'none';
+                targetVideo.classList.add('active');
+                // Автовоспроизведение
+                targetVideo.play().catch(e => {
+                    console.log('Автовоспроизведение не сработало, пользователь должен нажать play');
+                });
+            });
+            
+            // Обработчик ошибки загрузки видео
+            targetVideo.addEventListener('error', function() {
+                videoLoading.innerHTML = `
+                    <div style="text-align: center;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; margin-bottom: 20px;"></i>
+                        <div>Видео не загружено</div>
+                        <div style="font-size: 12px; margin-top: 10px;">
+                            Проверьте путь к файлу: ${targetVideo.querySelector('source').src}
+                        </div>
+                        <button onclick="closeVideoModal()" style="margin-top: 20px; padding: 10px 20px; background: var(--forest-green); color: white; border: none; border-radius: 5px; cursor: pointer;">
+                            Закрыть
+                        </button>
+                    </div>
+                `;
+            });
+        } else {
+            // Если видео не найдено
             videoLoading.innerHTML = `
                 <div style="text-align: center;">
                     <i class="fas fa-exclamation-triangle" style="font-size: 48px; margin-bottom: 20px;"></i>
-                    <div>Видео не загружено</div>
+                    <div>Видео не найдено</div>
                     <div style="font-size: 12px; margin-top: 10px;">
-                        Проверьте путь к файлу: ${targetVideo.querySelector('source').src}
+                        ID видео: ${videoId}
                     </div>
                     <button onclick="closeVideoModal()" style="margin-top: 20px; padding: 10px 20px; background: var(--forest-green); color: white; border: none; border-radius: 5px; cursor: pointer;">
                         Закрыть
                     </button>
                 </div>
             `;
-        });
-    } else {
-        // Если видео не найдено
-        videoLoading.innerHTML = `
-            <div style="text-align: center;">
-                <i class="fas fa-exclamation-triangle" style="font-size: 48px; margin-bottom: 20px;"></i>
-                <div>Видео не найдено</div>
-                <div style="font-size: 12px; margin-top: 10px;">
-                    ID видео: ${videoId}
-                </div>
-                <button onclick="closeVideoModal()" style="margin-top: 20px; padding: 10px 20px; background: var(--forest-green); color: white; border: none; border-radius: 5px; cursor: pointer;">
-                    Закрыть
-                </button>
-            </div>
-        `;
-    }
-}
-
-// Функция закрытия видео модального окна
-function closeVideoModal() {
-    videoModal.classList.remove('active');
-    document.body.style.overflow = 'auto';
-    
-    // Остановить все видео
-    document.querySelectorAll('.custom-video').forEach(video => {
-        video.pause();
-        video.currentTime = 0;
-        video.classList.remove('active');
-    });
-    
-    // Сбросить индикатор загрузки
-    videoLoading.style.display = 'flex';
-    videoLoading.innerHTML = `
-        <div class="video-loading-spinner"></div>
-        <div>Загрузка видео...</div>
-    `;
-}
-
-// Закрытие по клику на фон
-videoModal.addEventListener('click', (e) => {
-    if (e.target === videoModal) {
-        closeVideoModal();
-    }
-});
-
-// Закрытие по клавише Esc
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && videoModal.classList.contains('active')) {
-        closeVideoModal();
-    }
-});
-
-// ========== ГАЛЕРЕЯ С МОДАЛЬНЫМ ОКНОМ ==========
-const galleryItems = document.querySelectorAll('.gallery-item');
-const galleryModal = document.getElementById('galleryModal');
-const modalImage = document.getElementById('modalImage');
-const modalClose = document.getElementById('modalClose');
-const modalPrev = document.getElementById('modalPrev');
-const modalNext = document.getElementById('modalNext');
-const modalCounter = document.getElementById('modalCounter');
-let currentImageIndex = 0;
-
-// Массив URL изображений
-const galleryImages = [
-    'img/инта 2.jpg',
-    'img/лес.jpg',
-    'img/инта 2.jpg',
-    'img/инта 2.jpg',
-    'img/инта 2.jpg',
-    'img/инта 2.jpg',
-    'img/инта 2.jpg',
-    'img/инта 2.jpg',
-    'img/инта 2.jpg',
-    'img/инта 2.jpg'
-];
-
-// Открытие модального окна
-galleryItems.forEach((item, index) => {
-    item.addEventListener('click', () => {
-        currentImageIndex = index;
-        updateModal();
-        galleryModal.classList.add('active');
-        document.body.style.overflow = 'hidden';
-    });
-});
-
-// Обновление содержимого модального окна
-function updateModal() {
-    modalImage.src = galleryImages[currentImageIndex];
-    modalCounter.textContent = `${currentImageIndex + 1} / ${galleryImages.length}`;
-}
-
-// Закрытие модального окна
-modalClose.addEventListener('click', () => {
-    galleryModal.classList.remove('active');
-    document.body.style.overflow = 'auto';
-});
-
-// Закрытие по клику на фон
-galleryModal.addEventListener('click', (e) => {
-    if (e.target === galleryModal) {
-        galleryModal.classList.remove('active');
-        document.body.style.overflow = 'auto';
-    }
-});
-
-// Навигация по изображениям
-modalPrev.addEventListener('click', () => {
-    currentImageIndex = (currentImageIndex - 1 + galleryImages.length) % galleryImages.length;
-    updateModal();
-});
-
-modalNext.addEventListener('click', () => {
-    currentImageIndex = (currentImageIndex + 1) % galleryImages.length;
-    updateModal();
-});
-
-// Навигация с клавиатуры
-document.addEventListener('keydown', (e) => {
-    if (!galleryModal.classList.contains('active')) return;
-    
-    if (e.key === 'Escape') {
-        galleryModal.classList.remove('active');
-        document.body.style.overflow = 'auto';
-    }
-    
-    if (e.key === 'ArrowLeft') {
-        currentImageIndex = (currentImageIndex - 1 + galleryImages.length) % galleryImages.length;
-        updateModal();
-    }
-    
-    if (e.key === 'ArrowRight') {
-        currentImageIndex = (currentImageIndex + 1) % galleryImages.length;
-        updateModal();
-    }
-});
-
-// ========== СЛАЙДЕР КАЛЕНДАРЯ 2026 ==========
-const calendarSlider = document.querySelector('.calendar-slider');
-const calendarSlides = document.querySelectorAll('.calendar-slide');
-const calendarDots = document.querySelectorAll('.calendar-dot');
-const calendarPrevBtn = document.querySelector('.calendar-prev');
-const calendarNextBtn = document.querySelector('.calendar-next');
-let currentCalendarSlide = 0;
-
-function showCalendarSlide(index) {
-    currentCalendarSlide = (index + calendarSlides.length) % calendarSlides.length;
-    calendarSlider.style.transform = `translateX(-${currentCalendarSlide * 100}%)`;
-    calendarDots.forEach(dot => dot.classList.remove('active'));
-    calendarDots[currentCalendarSlide].classList.add('active');
-}
-
-// Инициализация календаря 2026
-function initCalendar2026() {
-    calendarDots.forEach((dot, index) => {
-        dot.addEventListener('click', () => showCalendarSlide(index));
-    });
-    
-    if (calendarPrevBtn) {
-        calendarPrevBtn.addEventListener('click', () => showCalendarSlide(currentCalendarSlide - 1));
-    }
-    
-    if (calendarNextBtn) {
-        calendarNextBtn.addEventListener('click', () => showCalendarSlide(currentCalendarSlide + 1));
-    }
-}
-
-// ============================================
-// SUPABASE: СОХРАНЕНИЕ КАЛЕНДАРЯ
-// ============================================
-async function saveCalendarState() {
-    console.log('💾 Начинаем сохранение календаря в Supabase...');
-    
-    // Проверяем, инициализирован ли Supabase
-    if (!supabase) {
-        const initialized = initSupabase();
-        if (!initialized) {
-            console.error('❌ Supabase недоступен, сохраняем локально');
-            return saveCalendarToLocalStorage();
         }
     }
     
-    try {
-        // 1. СОБИРАЕМ ДАННЫЕ ИЗ ВСЕХ МЕСЯЦЕВ
-        const monthsData = [];
+    // Функция закрытия видео модального окна
+    function closeVideoModal() {
+        videoModal.classList.remove('active');
+        document.body.style.overflow = 'auto';
         
-        // calendarSlides - это ваши 4 месяца календаря
+        // Остановить все видео
+        document.querySelectorAll('.custom-video').forEach(video => {
+            video.pause();
+            video.currentTime = 0;
+            video.classList.remove('active');
+        });
+        
+        // Сбросить индикатор загрузки
+        videoLoading.style.display = 'flex';
+        videoLoading.innerHTML = `
+            <div class="video-loading-spinner"></div>
+            <div>Загрузка видео...</div>
+        `;
+    }
+    
+    // Закрытие по клику на фон
+    videoModal.addEventListener('click', (e) => {
+        if (e.target === videoModal) {
+            closeVideoModal();
+        }
+    });
+    
+    // Закрытие по клавише Esc
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && videoModal.classList.contains('active')) {
+            closeVideoModal();
+        }
+    });
+    
+    // ========== ГАЛЕРЕЯ С МОДАЛЬНЫМ ОКНОМ ==========
+    const galleryItems = document.querySelectorAll('.gallery-item');
+    const galleryModal = document.getElementById('galleryModal');
+    const modalImage = document.getElementById('modalImage');
+    const modalClose = document.getElementById('modalClose');
+    const modalPrev = document.getElementById('modalPrev');
+    const modalNext = document.getElementById('modalNext');
+    const modalCounter = document.getElementById('modalCounter');
+    let currentImageIndex = 0;
+    
+    // Массив URL изображений
+    const galleryImages = [
+        'img/инта 2.jpg',
+        'img/лес.jpg',
+        'img/инта 2.jpg',
+        'img/инта 2.jpg',
+        'img/инта 2.jpg',
+        'img/инта 2.jpg',
+        'img/инта 2.jpg',
+        'img/инта 2.jpg',
+        'img/инта 2.jpg',
+        'img/инта 2.jpg'
+    ];
+    
+    // Открытие модального окна
+    galleryItems.forEach((item, index) => {
+        item.addEventListener('click', () => {
+            currentImageIndex = index;
+            updateModal();
+            galleryModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+    });
+    
+    // Обновление содержимого модального окна
+    function updateModal() {
+        modalImage.src = galleryImages[currentImageIndex];
+        modalCounter.textContent = `${currentImageIndex + 1} / ${galleryImages.length}`;
+    }
+    
+    // Закрытие модального окна
+    modalClose.addEventListener('click', () => {
+        galleryModal.classList.remove('active');
+        document.body.style.overflow = 'auto';
+    });
+    
+    // Закрытие по клику на фон
+    galleryModal.addEventListener('click', (e) => {
+        if (e.target === galleryModal) {
+            galleryModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+    });
+    
+    // Навигация по изображениям
+    modalPrev.addEventListener('click', () => {
+        currentImageIndex = (currentImageIndex - 1 + galleryImages.length) % galleryImages.length;
+        updateModal();
+    });
+    
+    modalNext.addEventListener('click', () => {
+        currentImageIndex = (currentImageIndex + 1) % galleryImages.length;
+        updateModal();
+    });
+    
+    // Навигация с клавиатуры
+    document.addEventListener('keydown', (e) => {
+        if (!galleryModal.classList.contains('active')) return;
+        
+        if (e.key === 'Escape') {
+            galleryModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        
+        if (e.key === 'ArrowLeft') {
+            currentImageIndex = (currentImageIndex - 1 + galleryImages.length) % galleryImages.length;
+            updateModal();
+        }
+        
+        if (e.key === 'ArrowRight') {
+            currentImageIndex = (currentImageIndex + 1) % galleryImages.length;
+            updateModal();
+        }
+    });
+    
+    // ========== СЛАЙДЕР КАЛЕНДАРЯ 2026 ==========
+    const calendarSlider = document.querySelector('.calendar-slider');
+    const calendarSlides = document.querySelectorAll('.calendar-slide');
+    const calendarDots = document.querySelectorAll('.calendar-dot');
+    const calendarPrevBtn = document.querySelector('.calendar-prev');
+    const calendarNextBtn = document.querySelector('.calendar-next');
+    let currentCalendarSlide = 0;
+    
+    function showCalendarSlide(index) {
+        currentCalendarSlide = (index + calendarSlides.length) % calendarSlides.length;
+        calendarSlider.style.transform = `translateX(-${currentCalendarSlide * 100}%)`;
+        calendarDots.forEach(dot => dot.classList.remove('active'));
+        calendarDots[currentCalendarSlide].classList.add('active');
+    }
+    
+    // Инициализация календаря 2026
+    function initCalendar2026() {
+        calendarDots.forEach((dot, index) => {
+            dot.addEventListener('click', () => showCalendarSlide(index));
+        });
+        
+        if (calendarPrevBtn) {
+            calendarPrevBtn.addEventListener('click', () => showCalendarSlide(currentCalendarSlide - 1));
+        }
+        
+        if (calendarNextBtn) {
+            calendarNextBtn.addEventListener('click', () => showCalendarSlide(currentCalendarSlide + 1));
+        }
+    }
+    
+    // ============================================
+    // SUPABASE: СОХРАНЕНИЕ КАЛЕНДАРЯ
+    // ============================================
+    async function saveCalendarState() {
+        console.log('💾 Начинаем сохранение календаря в Supabase...');
+        
+        // Проверяем, инициализирован ли Supabase
+        if (!supabase) {
+            const initialized = initSupabase();
+            if (!initialized) {
+                console.error('❌ Supabase недоступен, сохраняем локально');
+                return saveCalendarToLocalStorage();
+            }
+        }
+        
+        try {
+            // 1. СОБИРАЕМ ДАННЫЕ ИЗ ВСЕХ МЕСЯЦЕВ
+            const monthsData = [];
+            
+            // calendarSlides - это ваши 4 месяца календаря
+            calendarSlides.forEach((slide, monthIndex) => {
+                const monthNumber = monthIndex + 1; // январь = 1, февраль = 2...
+                const dayData = {};
+                
+                // Собираем данные всех дней этого месяца
+                const days = slide.querySelectorAll('.calendar-day');
+                days.forEach(day => {
+                    const dayNumber = day.textContent.trim();
+                    
+                    // Проверяем, что это число (не "Пн", "Вт" и т.д.)
+                    if (dayNumber && !isNaN(dayNumber)) {
+                        if (day.classList.contains('busy')) {
+                            dayData[dayNumber] = 'busy';
+                        } else if (day.classList.contains('available')) {
+                            dayData[dayNumber] = 'available';
+                        }
+                    }
+                });
+                
+                // Добавляем данные месяца в массив
+                monthsData.push({
+                    year: 2026,
+                    month: monthNumber,
+                    day_data: dayData,
+                    updated_at: new Date().toISOString()
+                });
+            });
+            
+            console.log(`📊 Собрано данных: ${monthsData.length} месяцев`);
+            
+            // 2. СОХРАНЯЕМ КАЖДЫЙ МЕСЯЦ В SUPABASE
+            const savePromises = monthsData.map(async (monthData) => {
+                const { error } = await supabase
+                    .from('chalet_calendar')
+                    .upsert({
+                        year: monthData.year,
+                        month: monthData.month,
+                        day_data: monthData.day_data,
+                        updated_at: monthData.updated_at
+                    }, {
+                        onConflict: 'year,month', // Обновляем если уже существует
+                        ignoreDuplicates: false
+                    });
+                
+                if (error) {
+                    throw new Error(`Ошибка сохранения месяца ${monthData.month}: ${error.message}`);
+                }
+                
+                return monthData.month;
+            });
+            
+            // Ждем сохранения всех месяцев
+            const savedMonths = await Promise.all(savePromises);
+            
+            console.log(`✅ Календарь сохранен в Supabase! Месяцы: ${savedMonths.join(', ')}`);
+            
+            // Показываем уведомление в админ-режиме
+            if (adminMode) {
+                showNotification('Календарь сохранен в облако!', 'success');
+            }
+            
+            return true;
+            
+        } catch (error) {
+            console.error('❌ Ошибка сохранения в Supabase:', error);
+            
+            // Запасной вариант: сохраняем локально
+            console.log('📦 Используем локальное сохранение как запасной вариант');
+            saveCalendarToLocalStorage();
+            
+            if (adminMode) {
+                showNotification(`Ошибка: ${error.message}. Сохранено локально.`, 'error');
+            }
+            
+            return false;
+        }
+    }
+    
+    // ============================================
+    // SUPABASE: ЗАГРУЗКА КАЛЕНДАРЯ
+    // ============================================
+    async function loadCalendarState() {
+        console.log('📥 Загружаем календарь из Supabase...');
+        
+        // Проверяем подключение к Supabase
+        if (!supabase) {
+            const initialized = initSupabase();
+            if (!initialized) {
+                console.warn('⚠️ Supabase недоступен, загружаем из localStorage');
+                return loadCalendarFromLocalStorage();
+            }
+        }
+        
+        // Сначала тестируем подключение
+        const isConnected = await testSupabaseConnection();
+        if (!isConnected) {
+            console.warn('⚠️ Нет подключения к Supabase, используем localStorage');
+            return loadCalendarFromLocalStorage();
+        }
+        
+        try {
+            // 1. ЗАГРУЖАЕМ ДАННЫЕ ИЗ SUPABASE
+            const { data, error } = await supabase
+                .from('chalet_calendar')
+                .select('year, month, day_data')
+                .eq('year', 2026)
+                .in('month', [1, 2, 3, 4]) // Только нужные нам месяцы
+                .order('month', { ascending: true });
+            
+            if (error) {
+                throw error;
+            }
+            
+            // 2. ЕСЛИ ДАННЫЕ ЕСТЬ - ПРИМЕНЯЕМ ИХ
+            if (data && data.length > 0) {
+                console.log(`✅ Загружено ${data.length} месяцев из Supabase`);
+                
+                data.forEach(monthData => {
+                    const monthIndex = monthData.month - 1; // январь = 0
+                    
+                    // Находим нужный слайд календаря
+                    if (monthIndex >= 0 && monthIndex < calendarSlides.length) {
+                        const slide = calendarSlides[monthIndex];
+                        applyMonthDataToSlide(slide, monthData.day_data);
+                    }
+                });
+                
+                return true;
+            } else {
+                console.log('ℹ️ В Supabase нет данных, используем значения по умолчанию');
+                return false;
+            }
+            
+        } catch (error) {
+            console.error('❌ Ошибка загрузки из Supabase:', error);
+            
+            // Запасной вариант
+            console.log('📦 Загружаем из localStorage');
+            return loadCalendarFromLocalStorage();
+        }
+    }
+    
+    // ============================================
+    // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+    // ============================================
+    
+    // Применяет данные месяца к слайду календаря
+    function applyMonthDataToSlide(slide, dayData) {
+        const days = slide.querySelectorAll('.calendar-day');
+        
+        days.forEach(day => {
+            const dayNumber = day.textContent.trim();
+            
+            if (dayNumber && dayData[dayNumber]) {
+                // Удаляем старые классы
+                day.classList.remove('available', 'busy');
+                
+                // Добавляем правильный класс
+                if (dayData[dayNumber] === 'busy') {
+                    day.classList.add('busy');
+                } else if (dayData[dayNumber] === 'available') {
+                    day.classList.add('available');
+                }
+            }
+        });
+    }
+    
+    // Локальное сохранение (запасной вариант)
+    function saveCalendarToLocalStorage() {
+        const calendarState = {
+            lastUpdated: new Date().toISOString(),
+            version: '2.0',
+            months: {}
+        };
+        
         calendarSlides.forEach((slide, monthIndex) => {
-            const monthNumber = monthIndex + 1; // январь = 1, февраль = 2...
+            const monthNumber = monthIndex + 1;
             const dayData = {};
             
-            // Собираем данные всех дней этого месяца
             const days = slide.querySelectorAll('.calendar-day');
             days.forEach(day => {
                 const dayNumber = day.textContent.trim();
-                
-                // Проверяем, что это число (не "Пн", "Вт" и т.д.)
                 if (dayNumber && !isNaN(dayNumber)) {
                     if (day.classList.contains('busy')) {
                         dayData[dayNumber] = 'busy';
@@ -1157,426 +1329,112 @@ async function saveCalendarState() {
                 }
             });
             
-            // Добавляем данные месяца в массив
-            monthsData.push({
-                year: 2026,
-                month: monthNumber,
-                day_data: dayData,
-                updated_at: new Date().toISOString()
-            });
+            calendarState.months[monthNumber] = dayData;
         });
         
-        console.log(`📊 Собрано данных: ${monthsData.length} месяцев`);
-        
-        // 2. СОХРАНЯЕМ КАЖДЫЙ МЕСЯЦ В SUPABASE
-        const savePromises = monthsData.map(async (monthData) => {
-            const { error } = await supabase
-                .from('chalet_calendar')
-                .upsert({
-                    year: monthData.year,
-                    month: monthData.month,
-                    day_data: monthData.day_data,
-                    updated_at: monthData.updated_at
-                }, {
-                    onConflict: 'year,month', // Обновляем если уже существует
-                    ignoreDuplicates: false
-                });
-            
-            if (error) {
-                throw new Error(`Ошибка сохранения месяца ${monthData.month}: ${error.message}`);
-            }
-            
-            return monthData.month;
-        });
-        
-        // Ждем сохранения всех месяцев
-        const savedMonths = await Promise.all(savePromises);
-        
-        console.log(`✅ Календарь сохранен в Supabase! Месяцы: ${savedMonths.join(', ')}`);
-        
-        // Обновляем localStorage с актуальными данными
-        updateLocalStorageFromSlides();
-        
-        // Показываем уведомление в админ-режиме
-        if (adminMode) {
-            showNotification('Календарь сохранен в облако!', 'success');
-        }
-        
-        return true;
-        
-    } catch (error) {
-        console.error('❌ Ошибка сохранения в Supabase:', error);
-        
-        // Запасной вариант: сохраняем локально
-        console.log('📦 Используем локальное сохранение как запасной вариант');
-        saveCalendarToLocalStorage();
-        
-        if (adminMode) {
-            showNotification(`Ошибка: ${error.message}. Сохранено локально.`, 'error');
-        }
-        
-        return false;
-    }
-}
-
-// ============================================
-// SUPABASE: УЛУЧШЕННАЯ ЗАГРУЗКА КАЛЕНДАРЯ
-// ============================================
-async function loadCalendarState() {
-    console.log('📥 Загружаем календарь из Supabase...');
-    
-    // 1. Сначала показываем данные из localStorage (быстрая загрузка)
-    const localDataLoaded = loadCalendarFromLocalStorage();
-    
-    // 2. Параллельно загружаем свежие данные из Supabase
-    try {
-        // Проверяем подключение к Supabase
-        if (!supabase) {
-            const initialized = initSupabase();
-            if (!initialized) {
-                console.warn('⚠️ Supabase недоступен');
-                return false;
-            }
-        }
-        
-        // 3. ЗАГРУЖАЕМ СВЕЖИЕ ДАННЫЕ ИЗ SUPABASE
-        console.log('🔄 Запрашиваем свежие данные из Supabase...');
-        const { data, error } = await supabase
-            .from('chalet_calendar')
-            .select('year, month, day_data, updated_at')
-            .eq('year', 2026)
-            .in('month', [1, 2, 3, 4])
-            .order('month', { ascending: true });
-        
-        if (error) {
-            console.error('❌ Ошибка загрузки из Supabase:', error);
-            return localDataLoaded;
-        }
-        
-        // 4. ЕСЛИ ДАННЫЕ ЕСТЬ - ПРИМЕНЯЕМ ИХ (даже если уже показали локальные)
-        if (data && data.length > 0) {
-            console.log(`✅ Получено ${data.length} свежих месяцев из Supabase`);
-            
-            let hasChanges = false;
-            
-            data.forEach(monthData => {
-                const monthIndex = monthData.month - 1;
-                
-                // Находим нужный слайд календаря
-                if (monthIndex >= 0 && monthIndex < calendarSlides.length) {
-                    const slide = calendarSlides[monthIndex];
-                    const currentData = getMonthDataFromSlide(slide);
-                    
-                    // Проверяем, есть ли изменения
-                    if (JSON.stringify(currentData) !== JSON.stringify(monthData.day_data)) {
-                        applyMonthDataToSlide(slide, monthData.day_data);
-                        updateLocalStorageForMonth(monthData.month, monthData.day_data);
-                        hasChanges = true;
-                    }
-                }
-            });
-            
-            // Показываем уведомление в админ-режиме
-            if (hasChanges && adminMode) {
-                console.log('🔄 Данные синхронизированы с Supabase');
-                showNotification('Календарь обновлен из облака!', 'success');
-            }
-            
-            return true;
-        } else {
-            console.log('ℹ️ В Supabase нет данных');
-            return localDataLoaded;
-        }
-        
-    } catch (error) {
-        console.error('❌ Ошибка загрузки из Supabase:', error);
-        return localDataLoaded;
-    }
-}
-
-// ============================================
-// ОБНОВЛЕНИЕ LOCALSTORAGE ДЛЯ МЕСЯЦА
-// ============================================
-function updateLocalStorageForMonth(monthNumber, dayData) {
-    try {
-        // Загружаем текущее состояние
-        const saved = localStorage.getItem('chalet_calendar_2026_backup');
-        let calendarState = saved ? JSON.parse(saved) : {
-            lastUpdated: new Date().toISOString(),
-            version: '2.0',
-            months: {}
-        };
-        
-        // Обновляем данные месяца
-        calendarState.months[monthNumber] = dayData;
-        calendarState.lastUpdated = new Date().toISOString();
-        calendarState.source = 'supabase_sync';
-        
-        // Сохраняем
         localStorage.setItem('chalet_calendar_2026_backup', JSON.stringify(calendarState));
+        console.log('📦 Календарь сохранен локально (backup)');
+    }
+    
+    // Локальная загрузка (запасной вариант)
+    function loadCalendarFromLocalStorage() {
+        const saved = localStorage.getItem('chalet_calendar_2026_backup');
         
-    } catch (error) {
-        console.error('Ошибка обновления localStorage:', error);
-    }
-}
-
-// Обновление всего localStorage из слайдов
-function updateLocalStorageFromSlides() {
-    const calendarState = {
-        lastUpdated: new Date().toISOString(),
-        version: '2.0',
-        months: {},
-        source: 'manual_save'
-    };
-    
-    calendarSlides.forEach((slide, monthIndex) => {
-        const monthNumber = monthIndex + 1;
-        calendarState.months[monthNumber] = getMonthDataFromSlide(slide);
-    });
-    
-    localStorage.setItem('chalet_calendar_2026_backup', JSON.stringify(calendarState));
-    console.log('📦 Календарь сохранен локально (backup)');
-}
-
-// ============================================
-// ПЕРИОДИЧЕСКАЯ СИНХРОНИЗАЦИЯ С SUPABASE
-// ============================================
-let syncInterval = null;
-
-function startPeriodicSync() {
-    // Останавливаем предыдущий интервал, если есть
-    if (syncInterval) {
-        clearInterval(syncInterval);
-    }
-    
-    // Синхронизируем каждые 2 минуты (120000 мс)
-    syncInterval = setInterval(async () => {
-        if (document.visibilityState === 'visible') {
-            console.log('🔄 Фоновая синхронизация с Supabase...');
-            
-            try {
-                await syncWithSupabase();
-            } catch (error) {
-                console.error('Ошибка фоновой синхронизации:', error);
-            }
+        if (!saved) {
+            return false;
         }
-    }, 120000); // 2 минуты
-    
-    console.log('🔄 Фоновая синхронизация запущена (каждые 2 минуты)');
-}
-
-// Функция синхронизации с Supabase
-async function syncWithSupabase() {
-    if (!supabase) return false;
-    
-    try {
-        const { data, error } = await supabase
-            .from('chalet_calendar')
-            .select('year, month, day_data, updated_at')
-            .eq('year', 2026)
-            .in('month', [1, 2, 3, 4])
-            .order('month', { ascending: true })
-            .limit(4);
         
-        if (error) throw error;
-        
-        if (data && data.length > 0) {
-            // Обновляем только если данные изменились
-            let hasChanges = false;
+        try {
+            const data = JSON.parse(saved);
             
-            data.forEach(monthData => {
-                const monthIndex = monthData.month - 1;
+            Object.entries(data.months).forEach(([monthStr, dayData]) => {
+                const monthIndex = parseInt(monthStr) - 1;
                 
                 if (monthIndex >= 0 && monthIndex < calendarSlides.length) {
                     const slide = calendarSlides[monthIndex];
-                    const currentData = getMonthDataFromSlide(slide);
-                    
-                    // Простое сравнение JSON строк
-                    if (JSON.stringify(currentData) !== JSON.stringify(monthData.day_data)) {
-                        applyMonthDataToSlide(slide, monthData.day_data);
-                        updateLocalStorageForMonth(monthData.month, monthData.day_data);
-                        hasChanges = true;
-                    }
+                    applyMonthDataToSlide(slide, dayData);
                 }
             });
             
-            if (hasChanges && adminMode) {
-                console.log('🔄 Данные обновлены из Supabase (фоновая синхронизация)');
-                showNotification('Календарь обновлен из облака!', 'success');
-            }
-            
+            console.log('📦 Календарь загружен из локального backup');
             return true;
-        }
-        
-        return false;
-        
-    } catch (error) {
-        console.error('Ошибка синхронизации:', error);
-        return false;
-    }
-}
-
-// Получение данных месяца из слайда
-function getMonthDataFromSlide(slide) {
-    const dayData = {};
-    const days = slide.querySelectorAll('.calendar-day');
-    
-    days.forEach(day => {
-        const dayNumber = day.textContent.trim();
-        if (dayNumber && !isNaN(dayNumber)) {
-            if (day.classList.contains('busy')) {
-                dayData[dayNumber] = 'busy';
-            } else if (day.classList.contains('available')) {
-                dayData[dayNumber] = 'available';
-            }
-        }
-    });
-    
-    return dayData;
-}
-
-// ============================================
-// ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
-// ============================================
-
-// Применяет данные месяца к слайду календаря
-function applyMonthDataToSlide(slide, dayData) {
-    const days = slide.querySelectorAll('.calendar-day');
-    
-    days.forEach(day => {
-        const dayNumber = day.textContent.trim();
-        
-        if (dayNumber && dayData[dayNumber]) {
-            // Удаляем старые классы
-            day.classList.remove('available', 'busy');
             
-            // Добавляем правильный класс
-            if (dayData[dayNumber] === 'busy') {
-                day.classList.add('busy');
-            } else if (dayData[dayNumber] === 'available') {
-                day.classList.add('available');
-            }
+        } catch (error) {
+            console.error('Ошибка загрузки из localStorage:', error);
+            return false;
         }
-    });
-}
-
-// Локальное сохранение (запасной вариант)
-function saveCalendarToLocalStorage() {
-    const calendarState = {
-        lastUpdated: new Date().toISOString(),
-        version: '2.0',
-        months: {}
-    };
-    
-    calendarSlides.forEach((slide, monthIndex) => {
-        const monthNumber = monthIndex + 1;
-        const dayData = getMonthDataFromSlide(slide);
-        calendarState.months[monthNumber] = dayData;
-    });
-    
-    localStorage.setItem('chalet_calendar_2026_backup', JSON.stringify(calendarState));
-    console.log('📦 Календарь сохранен локально (backup)');
-}
-
-// Локальная загрузка (запасной вариант)
-function loadCalendarFromLocalStorage() {
-    const saved = localStorage.getItem('chalet_calendar_2026_backup');
-    
-    if (!saved) {
-        return false;
     }
     
-    try {
-        const data = JSON.parse(saved);
+    // Показывает уведомление
+    function showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        `;
         
-        Object.entries(data.months).forEach(([monthStr, dayData]) => {
-            const monthIndex = parseInt(monthStr) - 1;
-            
-            if (monthIndex >= 0 && monthIndex < calendarSlides.length) {
-                const slide = calendarSlides[monthIndex];
-                applyMonthDataToSlide(slide, dayData);
-            }
+        if (type === 'success') {
+            notification.style.backgroundColor = '#27ae60';
+        } else if (type === 'error') {
+            notification.style.backgroundColor = '#e74c3c';
+        } else {
+            notification.style.backgroundColor = '#3498db';
+        }
+        
+        notification.textContent = message;
+        document.body.appendChild(notification);
+        
+        // Автоматическое скрытие через 3 секунды
+        setTimeout(() => {
+            notification.style.opacity = '0';
+            notification.style.transform = 'translateX(100px)';
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 300);
+        }, 3000);
+    }
+    
+    // ========== ОТДЕЛЬНЫЕ СТРАНИЦЫ ==========
+    
+    function showPage(pageType) {
+        document.querySelectorAll('section, footer, header').forEach(el => {
+            el.style.display = 'none';
         });
         
-        console.log('📦 Календарь загружен из локального backup');
-        return true;
+        const pageContainer = document.getElementById('pageContainer');
+        const pageContent = document.getElementById('pageContent');
         
-    } catch (error) {
-        console.error('Ошибка загрузки из localStorage:', error);
-        return false;
-    }
-}
-
-// Показывает уведомление
-function showNotification(message, type = 'info') {
-    const notification = document.createElement('div');
-    notification.style.cssText = `
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        padding: 15px 25px;
-        border-radius: 8px;
-        color: white;
-        font-weight: bold;
-        z-index: 9999;
-        animation: slideIn 0.3s ease;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    `;
-    
-    if (type === 'success') {
-        notification.style.backgroundColor = '#27ae60';
-    } else if (type === 'error') {
-        notification.style.backgroundColor = '#e74c3c';
-    } else {
-        notification.style.backgroundColor = '#3498db';
-    }
-    
-    notification.textContent = message;
-    document.body.appendChild(notification);
-    
-    // Автоматическое скрытие через 3 секунды
-    setTimeout(() => {
-        notification.style.opacity = '0';
-        notification.style.transform = 'translateX(100px)';
-        setTimeout(() => {
-            if (notification.parentNode) {
-                notification.parentNode.removeChild(notification);
-            }
-        }, 300);
-    }, 3000);
-}
-
-// ========== ОТДЕЛЬНЫЕ СТРАНИЦЫ ==========
-
-function showPage(pageType) {
-    document.querySelectorAll('section, footer, header').forEach(el => {
-        el.style.display = 'none';
-    });
-    
-    const pageContainer = document.getElementById('pageContainer');
-    const pageContent = document.getElementById('pageContent');
-    
-    pageContainer.style.display = 'block';
-    pageContainer.scrollIntoView({ behavior: 'smooth' });
-    
-    let pageHTML = '';
-    let pageTitle = '';
-    
-    switch(pageType) {
-        case 'how-to-get':
-            pageTitle = 'Как добраться';
-            pageHTML = `
-                <div class="page-header">
-                    <h1 class="section-title">Как добраться до Шале-Тюленя</h1>
-                    <p class="section-subtitle">Подробная информация о маршрутах и транспорте</p>
-                </div>
-                <div class="page-content">
-                    <div class="route-content">
-                        <h2>Наше расположение</h2>
-                        <p>Комплекс «Шале-Тюленя» расположен в живописном месте Омска, в Лоухском районе, на берегу озера Светлое. Удаленность от городской суеты гарантирует полное уединение с природой.</p>
-                        
-                        <div class="map-link-container">
-                            <p><strong>Откройте расположение в 2GIS:</strong></p>
+        pageContainer.style.display = 'block';
+        pageContainer.scrollIntoView({ behavior: 'smooth' });
+        
+        let pageHTML = '';
+        let pageTitle = '';
+        
+        switch(pageType) {
+            case 'how-to-get':
+                pageTitle = 'Как добраться';
+                pageHTML = `
+                    <div class="page-header">
+                        <h1 class="section-title">Как добраться до Шале-Тюленя</h1>
+                        <p class="section-subtitle">Подробная информация о маршрутах и транспорте</p>
+                    </div>
+                    <div class="page-content">
+                        <div class="route-content">
+                            <h2>Наше расположение</h2>
+                            <p>Комплекс «Шале-Тюленя» расположен в живописном месте Омска, в Лоухском районе, на берегу озера Светлое. Удаленность от городской суеты гарантирует полное уединение с природой.</p>
+                            
+                            <div class="map-link-container">
+                                <p><strong>Откройте расположение в 2GIS:</strong></p>
                                 <a href="https://2gis.ru/petrozavodsk/firm/70000001041366998?m=33.108249%2C61.801767%2F15.21" 
                                    target="_blank" 
                                    class="map-link">
@@ -2056,6 +1914,23 @@ function showPage(pageType) {
         }
     }
     
+    // ========== ИНСТРУКЦИЯ ПО ИСПОЛЬЗОВАНИЮ ВИДЕО ==========
+    
+    console.log('📹 ИНСТРУКЦИЯ ПО ИСПОЛЬЗОВАНИЮ ВИДЕО:');
+    console.log('1. Создайте папку "video" в той же директории, где находится этот HTML файл');
+    console.log('2. Поместите ваши видеофайлы в папку "video"');
+    console.log('3. Переименуйте видеофайлы:');
+    console.log('   - Для первого шале: chalet1.mp4');
+    console.log('   - Для второго шале: chalet2.mp4');
+    console.log('   - Для третьего шале: chalet3.mp4');
+    console.log('4. Если хотите использовать другие форматы, измените type в source теге:');
+    console.log('   - Для .webm: type="video/webm"');
+    console.log('   - Для .ogg: type="video/ogg"');
+    console.log('5. Рекомендуемые настройки видео:');
+    console.log('   - Формат: MP4 с кодеком H.264');
+    console.log('   - Размер: до 1920x1080 (Full HD)');
+    console.log('   - Длительность: 30-60 секунд');
+    
     // ========== СЕКРЕТНЫЕ КОМАНДЫ ДЛЯ АДМИНА ==========
     let adminMode = false;
 
@@ -2093,9 +1968,9 @@ function showPage(pageType) {
             e.preventDefault();
             saveCalendarState().then(success => {
                 if (success) {
-                    showNotification('✅ Календарь сохранен в Supabase!', 'success');
+                    alert('✅ Календарь сохранен в Supabase!');
                 } else {
-                    showNotification('❌ Ошибка сохранения в Supabase!', 'error');
+                    alert('❌ Ошибка сохранения в Supabase!');
                 }
             });
         }
@@ -2105,9 +1980,9 @@ function showPage(pageType) {
             e.preventDefault();
             loadCalendarState().then(success => {
                 if (success) {
-                    showNotification('✅ Календарь загружен из Supabase!', 'success');
+                    alert('✅ Календарь загружен из Supabase!');
                 } else {
-                    showNotification('ℹ️ Используются локальные данные или значения по умолчанию', 'info');
+                    alert('ℹ️ Используются локальные данные или значения по умолчанию');
                 }
             });
         }
@@ -2117,9 +1992,9 @@ function showPage(pageType) {
             e.preventDefault();
             testSupabaseConnection().then(isConnected => {
                 if (isConnected) {
-                    showNotification('✅ Подключение к Supabase успешно!', 'success');
+                    alert('✅ Подключение к Supabase успешно!');
                 } else {
-                    showNotification('❌ Ошибка подключения к Supabase!', 'error');
+                    alert('❌ Ошибка подключения к Supabase!');
                 }
             });
         }
@@ -2129,19 +2004,6 @@ function showPage(pageType) {
             if (adminMode && window.chaletAdmin && window.chaletAdmin.manageCalendar) {
                 window.chaletAdmin.manageCalendar.reset();
             }
-        }
-        
-        // НОВАЯ: Ctrl+Alt+U - Принудительная синхронизация
-        if (e.ctrlKey && e.altKey && e.key === 'u') {
-            e.preventDefault();
-            showNotification('🔄 Принудительная синхронизация...', 'info');
-            syncWithSupabase().then(success => {
-                if (success) {
-                    showNotification('✅ Синхронизация завершена!', 'success');
-                } else {
-                    showNotification('ℹ️ Данные уже синхронизированы', 'info');
-                }
-            });
         }
     });
 
@@ -2398,7 +2260,7 @@ function showPage(pageType) {
             });
             
             console.log('🖱️ Клик-режим для календаря 2026 активирован');
-            showNotification('Клик-режим активирован! Изменения сохраняются в Supabase.', 'success');
+            alert('Клик-режим активирован! Теперь можно кликать по датам для изменения статуса. Изменения сохраняются автоматически в Supabase.');
         },
         
         disableClickToggle: function() {
@@ -2412,7 +2274,6 @@ function showPage(pageType) {
             });
             
             console.log('🖱️ Клик-режим для календаря отключен');
-            showNotification('Клик-режим отключен.', 'info');
         },
         
         manageCalendar: {
@@ -2434,7 +2295,7 @@ function showPage(pageType) {
                 linkElement.click();
                 
                 console.log('💾 Данные календаря экспортированы:', calendarState);
-                showNotification('Данные календаря экспортированы!', 'success');
+                alert('Данные календаря успешно экспортированы!');
             },
             
             importData: function() {
@@ -2459,9 +2320,9 @@ function showPage(pageType) {
                             loadCalendarFromLocalStorage();
                             
                             console.log('📥 Данные календаря импортированы:', importedData);
-                            showNotification('Данные календаря импортированы и применены!', 'success');
+                            alert('Данные календаря успешно импортированы и применены!');
                         } catch (error) {
-                            showNotification('Ошибка при импорте данных! Проверьте формат файла.', 'error');
+                            alert('Ошибка при импорте данных! Проверьте формат файла.');
                             console.error('Ошибка импорта:', error);
                         }
                     };
@@ -2480,17 +2341,7 @@ function showPage(pageType) {
                 
                 if (confirm('Вы уверены, что хотите сбросить календарь к значениям по умолчанию? Это действие нельзя отменить.')) {
                     localStorage.removeItem('chalet_calendar_2026_backup');
-                    
-                    // Сброс к значениям по умолчанию
-                    calendarSlides.forEach((slide, index) => {
-                        const defaultData = getDefaultCalendarData(index + 1);
-                        applyMonthDataToSlide(slide, defaultData);
-                    });
-                    
-                    // Сохраняем сброшенные данные
-                    saveCalendarState();
-                    
-                    showNotification('Календарь сброшен к значениям по умолчанию!', 'success');
+                    location.reload();
                 }
             },
             
@@ -2527,7 +2378,7 @@ function showPage(pageType) {
                 }
                 
                 saveCalendarState();
-                showNotification('Состояние календаря сохранено в Supabase!', 'success');
+                alert('Состояние календаря сохранено в Supabase!');
             },
             
             load: function() {
@@ -2536,80 +2387,15 @@ function showPage(pageType) {
                     return;
                 }
                 
-                loadCalendarState().then(loaded => {
-                    if (loaded) {
-                        showNotification('Состояние календаря загружено из Supabase!', 'success');
-                    } else {
-                        showNotification('Сохраненное состояние не найдено!', 'info');
-                    }
-                });
-            },
-            
-            syncNow: function() {
-                if (!adminMode) {
-                    console.warn('Админ-режим не активиран!');
-                    return;
+                const loaded = loadCalendarState();
+                if (loaded) {
+                    alert('Состояние календаря загружено из Supabase!');
+                } else {
+                    alert('Сохраненное состояние календаря не найдено!');
                 }
-                
-                showNotification('🔄 Принудительная синхронизация...', 'info');
-                syncWithSupabase().then(success => {
-                    if (success) {
-                        showNotification('✅ Синхронизация завершена!', 'success');
-                    } else {
-                        showNotification('ℹ️ Данные уже синхронизированы', 'info');
-                    }
-                });
             }
         }
     };
-
-    // Получение данных по умолчанию для месяца
-    function getDefaultCalendarData(month) {
-        // Возвращаем начальные данные для каждого месяца
-        const defaults = {
-            1: { // Январь
-                "1":"available","2":"available","3":"available","4":"busy",
-                "5":"busy","6":"available","7":"available","8":"available",
-                "9":"available","10":"busy","11":"busy","12":"available",
-                "13":"available","14":"available","15":"available","16":"available",
-                "17":"available","18":"available","19":"available","20":"available",
-                "21":"busy","22":"busy","23":"busy","24":"available",
-                "25":"available","26":"available","27":"available","28":"available",
-                "29":"available","30":"available","31":"available"
-            },
-            2: { // Февраль
-                "1":"available","2":"available","3":"available","4":"available",
-                "5":"available","6":"available","7":"available","8":"available",
-                "9":"busy","10":"busy","11":"busy","12":"available",
-                "13":"available","14":"available","15":"available","16":"available",
-                "17":"available","18":"available","19":"available","20":"available",
-                "21":"busy","22":"busy","23":"busy","24":"available",
-                "25":"available","26":"available","27":"available","28":"available"
-            },
-            3: { // Март
-                "1":"available","2":"available","3":"available","4":"busy",
-                "5":"busy","6":"available","7":"available","8":"available",
-                "9":"available","10":"busy","11":"busy","12":"available",
-                "13":"available","14":"available","15":"available","16":"available",
-                "17":"available","18":"available","19":"available","20":"available",
-                "21":"busy","22":"busy","23":"busy","24":"available",
-                "25":"available","26":"available","27":"available","28":"available",
-                "29":"available","30":"available","31":"available"
-            },
-            4: { // Апрель
-                "1":"available","2":"available","3":"available","4":"available",
-                "5":"available","6":"available","7":"available","8":"busy",
-                "9":"busy","10":"busy","11":"available","12":"available",
-                "13":"available","14":"available","15":"available","16":"available",
-                "17":"available","18":"available","19":"available","20":"available",
-                "21":"busy","22":"busy","23":"busy","24":"available",
-                "25":"available","26":"available","27":"available","28":"available",
-                "29":"available","30":"available"
-            }
-        };
-        
-        return defaults[month] || {};
-    }
 
     console.log('🚀 Секретные команды для администратора Шале-Тюлень:');
     console.log('1. Нажмите Ctrl + Alt + ] для активации админ-режима');
@@ -2620,11 +2406,9 @@ function showPage(pageType) {
     console.log('6. Ctrl+Alt+S - сохранить календарь в Supabase');
     console.log('7. Ctrl+Alt+L - загрузить календарь из Supabase');
     console.log('8. Ctrl+Alt+T - тест подключения к Supabase');
-    console.log('9. Ctrl+Alt+U - принудительная синхронизация');
-    console.log('10. Ctrl+Alt+R - сброс календаря к значениям по умолчанию');
-    console.log('11. Состояние календаря сохраняется автоматически в Supabase');
-    console.log('12. Данные автоматически синхронизируются каждые 2 минуты');
-    console.log('13. Добавьте ?admin=chalet123 к URL для автоматической активации');
+    console.log('9. Ctrl+Alt+R - сброс календаря к значениям по умолчанию');
+    console.log('10. Состояние календаря сохраняется автоматически в Supabase');
+    console.log('11. Добавьте ?admin=chalet123 к URL для автоматической активации');
     console.log('\n📹 ВИДЕО ИНСТРУКЦИЯ:');
     console.log('1. Создайте папку "video" рядом с этим HTML файлом');
     console.log('2. Добавьте видеофайлы: chalet1.mp4, chalet2.mp4, chalet3.mp4');
@@ -2641,7 +2425,6 @@ function showPage(pageType) {
     Ctrl+Alt+S - Сохранить календарь в Supabase
     Ctrl+Alt+L - Загрузить календарь из Supabase  
     Ctrl+Alt+T - Тест подключения к Supabase
-    Ctrl+Alt+U - Принудительная синхронизация
     Ctrl+Alt+C - Вкл/выкл клик-режим
     Ctrl+Alt+R - Сброс календаря
     
@@ -2658,16 +2441,9 @@ function showPage(pageType) {
         
         // Загружаем данные из Supabase при загрузке страницы
         setTimeout(async () => {
-            console.log('🔄 Первоначальная загрузка данных...');
             const isLoaded = await loadCalendarState();
-            console.log(isLoaded ? 
-                '✅ Состояние календаря загружено и синхронизировано' : 
-                '📅 Используются значения календаря по умолчанию');
-            
-            // Запускаем фоновую синхронизацию
-            startPeriodicSync();
-            
-        }, 1000);
+            console.log(isLoaded ? '📅 Состояние календаря загружено из Supabase' : '📅 Используются значения календаря по умолчанию');
+        }, 500);
         
         document.querySelectorAll('.fade-in').forEach((el, index) => {
             el.style.animationDelay = `${index * 0.1}s`;
@@ -2675,17 +2451,7 @@ function showPage(pageType) {
         
         window.addEventListener('beforeunload', function() {
             if (adminMode) {
-                console.log('💾 Автосохранение при закрытии...');
                 saveCalendarState();
-            }
-        });
-        
-        // Слушатель для видимости страницы
-        document.addEventListener('visibilitychange', function() {
-            if (document.visibilityState === 'visible') {
-                // При возвращении на вкладку - синхронизируем
-                console.log('🔍 Страница снова видима, синхронизируем...');
-                syncWithSupabase();
             }
         });
         
@@ -2705,7 +2471,6 @@ function showPage(pageType) {
             }
         });
     });
-    
     </script>
 </body>
 </html>
