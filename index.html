@@ -1,0 +1,2476 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Шале-Тюлень - Премиум отдых в лесу с банями и купелями</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- ПОДКЛЮЧАЕМ SUPABASE БИБЛИОТЕКУ -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
+    
+    <!-- НАШ КОНФИГ ДЛЯ SUPABASE -->
+    <script>
+    // ============================================
+    // КОНФИГУРАЦИЯ SUPABASE ДЛЯ ШАЛЕ-ТЮЛЕНЬ
+    // ============================================
+    
+    // ВАШИ ДАННЫЕ ИЗ SUPABASE (ЗАМЕНИТЕ НА СВОИ!)
+    const CHALET_SUPABASE_CONFIG = {
+      // URL из вашего скриншота
+      url: 'https://xuoswaxjwqsnyawfirin.supabase.co',
+      
+      // Ключ из вашего скриншота
+      anonKey: 'sb_publishable_MQNGdTJbt7pE8QNtjbLP-A_FVICfSjp'
+    };
+    
+    // ============================================
+    // ПРОВЕРКА КОНФИГА
+    // ============================================
+    console.log('🔧 Конфигурация Supabase загружена:');
+    console.log('URL:', CHALET_SUPABASE_CONFIG.url);
+    console.log('Ключ:', CHALET_SUPABASE_CONFIG.anonKey.substring(0, 20) + '...');
+    
+    // ============================================
+    // ИНИЦИАЛИЗАЦИЯ КЛИЕНТА
+    // ============================================
+    let supabase = null;
+    
+    function initSupabase() {
+      try {
+        if (window.supabase) {
+          supabase = window.supabase.createClient(
+            CHALET_SUPABASE_CONFIG.url,
+            CHALET_SUPABASE_CONFIG.anonKey
+          );
+          console.log('✅ Supabase клиент инициализирован');
+          return true;
+        } else {
+          console.error('❌ Библиотека Supabase не загружена!');
+          return false;
+        }
+      } catch (error) {
+        console.error('❌ Ошибка инициализации Supabase:', error);
+        return false;
+      }
+    }
+    
+    // Автоматически инициализируем при загрузке
+    document.addEventListener('DOMContentLoaded', function() {
+      setTimeout(initSupabase, 100);
+    });
+    
+    // ============================================
+    // ТЕСТ ПОДКЛЮЧЕНИЯ К БАЗЕ
+    // ============================================
+    async function testSupabaseConnection() {
+      if (!supabase) {
+        console.error('❌ Supabase не инициализирован!');
+        return false;
+      }
+      
+      try {
+        console.log('🔗 Тестируем подключение к Supabase...');
+        
+        // Простой запрос для проверки
+        const { data, error } = await supabase
+          .from('chalet_calendar')
+          .select('count')
+          .limit(1);
+        
+        if (error) {
+          console.error('❌ Ошибка подключения:', error);
+          
+          // Показываем пользователю ошибку
+          if (window.chaletAdmin && adminMode) {
+            alert(`Ошибка Supabase: ${error.message}\n\nПроверьте:\n1. Таблица chalet_calendar создана?\n2. RLS политики настроены?`);
+          }
+          
+          return false;
+        }
+        
+        console.log('✅ Подключение к Supabase успешно!');
+        return true;
+        
+      } catch (error) {
+        console.error('❌ Непредвиденная ошибка:', error);
+        return false;
+      }
+    }
+    </script>
+</head>
+<body>
+    <!-- Шапка -->
+    <header>
+        <div class="container header-container">
+            <a href="#" class="logo">
+                <div class="logo-icon" style="font-size: 28px; transform: rotate(0deg);">🦭</div>
+                <div class="logo-text">
+                    Шале-Тюлень
+                    <span class="logo-subtext">Премиум отдых в лесу</span>
+                </div>
+            </a>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="#houses">Наши шале</a></li>
+                    <li><a href="#locations">Локации</a></li>
+                    <li><a href="#promotions">Акции</a></li>
+                    <li><a href="#amenities">Удобства</a></li>
+                    <li><a href="#gallery">Галерея</a></li>
+                    <li><a href="#calendar">Календарь</a></li>
+                </ul>
+            </nav>
+            
+            <div class="header-controls">
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <a href="#booking" class="book-btn">Забронировать</a>
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Герой секция со слайдером -->
+    <section class="hero">
+        <div class="hero-slider">
+            <div class="slide active" style="background-image: url('img/Слайд 1.jpg');">
+                <div class="slide-content">
+                    <h1>Премиум отдых в сказочном лесу</h1>
+                    <p>Комфортабельные шале с баней и чаном. Идеальное место для уединения с природой и восстановления сил.</p>
+                    <a href="#booking" class="book-btn">Забронировать</a>
+                </div>
+            </div>
+            
+            <div class="slide" style="background-image: url('img/Слайд 2.jpg');">
+                <div class="slide-content">
+                    <h1>Банный комплекс с чаном</h1>
+                    <p>Насладитесь русской баней. Здоровье, релаксация и гармония с природой.</p>
+                    <a href="#booking" class="book-btn">Забронировать</a>
+                </div>
+            </div>
+            
+            <div class="slide" style="background-image: url('img/Слайд 3.jpg');">
+                <div class="slide-content">
+                    <h1>Единение с природой</h1>
+                    <p>Прогулки по лесу. Отдохните от городской суеты в нашем комплексе.</p>
+                    <a href="#booking" class="book-btn">Забронировать</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="slider-controls">
+            <button class="slider-arrow prev-slide">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button class="slider-arrow next-slide">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+        
+        <div class="slider-dots">
+            <div class="dot active"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+    </section>
+
+    <!-- Наше шале -->
+    <section id="houses" class="houses-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Наше шале</h2>
+                <p class="section-subtitle">Идеальное жилье для вашего отдыха!</p>
+            </div>
+            
+            <!-- Широкий контейнер с видео -->
+            <div class="houses-container">
+                <!-- Шале 1 -->
+                <div class="house-card fade-in">
+                    <div class="video-container">
+                        <div class="video-preview" style="background-image: url('img/Наше шале 11.jpg');">
+                            <div class="video-overlay">
+                                <button class="video-play-btn" onclick="openVideoModal('chalet1')">
+                                    <i class="fas fa-play"></i>
+                                    <span>Смотреть видео</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="house-content">
+                        <h3 class="house-title">Шале "Медвежье"</h3>
+                        <p>Просторное шале для большой компании или семьи. Идеально подходит для проведения праздников и корпоративов.</p>
+                        
+                        <ul class="house-features">
+                            <li><i class="fas fa-user-friends"></i> До 8 человек</li>
+                            <li><i class="fas fa-bed"></i> 3 спальни, 4 кровати</li>
+                            <li><i class="fas fa-bath"></i> Частная баня с купелью</li>
+                            <li><i class="fas fa-utensils"></i> Полностью оборудованная кухня</li>
+                            <li><i class="fas fa-wifi"></i> Высокоскоростной Wi-Fi</li>
+                        </ul>
+                        
+                        <div class="house-price">от 15 000 ₽/сутки</div>
+                        <a href="#booking" class="book-btn" style="margin-top: 15px; width: 100%; text-align: center;">
+                            <i class="fas fa-calendar-check"></i>
+                            Забронировать
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Модальное окно для видео -->
+    <div class="video-modal" id="videoModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeVideoModal()">&times;</button>
+            <div class="video-wrapper">
+                <!-- Видео 1 -->
+                <video class="custom-video" id="chalet1Video" controls>
+                    <source src="video/chalet1.mp4" type="video/mp4">
+                    Ваш браузер не поддерживает видео тег.
+                </video>
+            
+                <div class="video-loading" id="videoLoading">
+                    <div class="video-loading-spinner"></div>
+                    <div>Загрузка видео...</div>
+                </div>
+            </div>
+            <div class="video-info">
+                Нажмите на паузу для остановки видео. Закройте окно для возврата.
+            </div>
+        </div>
+    </div>
+
+    <!-- Локации -->
+    <section id="locations" class="locations-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Локации</h2>
+                <p class="section-subtitle">Наши шале расположены в живописных местах, окруженных природой и чистым воздухом</p>
+            </div>
+            
+            <div class="locations-container">
+                <div class="location-card fade-in">
+                    <div class="location-image" style="background-image: url('img/лес.jpg');">
+                        <div class="location-overlay">
+                            <h3 class="location-title">Озеро "Светлое"</h3>
+                        </div>
+                    </div>
+                    <div class="location-content">
+                        <p>Шале расположены на берегу чистейшего озера с собственным причалом. Идеальное место для рыбалки, купания и прогулок на лодке.</p>
+                        
+                        <div class="location-tags">
+                            <span class="location-tag">Рыбалка</span>
+                            <span class="location-tag">Купание</span>
+                            <span class="location-tag">Лодочные прогулки</span>
+                            <span class="location-tag">Фотосессии</span>
+                        </div>
+                        
+                        <a href="#" class="details-btn">
+                            Подробнее
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+ 
+                <div class="location-card fade-in">
+                    <div class="location-image" style="background-image: url('img/лес.jpg');">
+                        <div class="location-overlay">
+                            <h3 class="location-title">Горный массив</h3>
+                        </div>
+                    </div>
+                    <div class="location-content">
+                        <p>В пешей доступности от шале находятся живописные горные тропы, смотровые площадки и водопады. Отличные маршруты для трекинга.</p>
+                        
+                        <div class="location-tags">
+                            <span class="location-tag">Трекинг</span>
+                            <span class="location-tag">Водопады</span>
+                            <span class="location-tag">Смотровые площадки</span>
+                            <span class="location-tag">Альпинизм</span>
+                        </div>
+                        
+                        <a href="#" class="details-btn">
+                            Подробнее
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Акции -->
+    <section id="promotions" class="promotions-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Специальные предложения</h2>
+                <p class="section-subtitle">Воспользуйтесь нашими акциями и получите максимум удовольствия от отдыха</p>
+            </div>
+            
+            <div class="promotions-container">
+                <div class="promotion-card fade-in">
+                    <div class="promotion-badge">Хит сезона</div>
+                    <div class="promotion-header">
+                        <h3>Раннее бронирование</h3>
+                    </div>
+                    <div class="promotion-content">
+                        <p>Забронируйте отдых заранее и получите скидку до 25%! Акция действует при бронировании за 60 дней до заезда.</p>
+                        <p>Дополнительно мы дарим бесплатную баню на весь период проживания.</p>
+                        
+                        <div class="promo-price">
+                            25%<span>скидки</span>
+                        </div>
+                        
+                        <a href="#booking" class="book-btn">Забронировать со скидкой</a>
+                    </div>
+                </div>
+                
+                <div class="promotion-card fade-in">
+                    <div class="promotion-badge">Для двоих</div>
+                    <div class="promotion-header">
+                        <h3>Романтический уикенд</h3>
+                    </div>
+                    <div class="promotion-content">
+                        <p>Специальное предложение для влюбленных пар: 3 дня и 2 ночи в уютном шале с романтическим ужином и спа-процедурами.</p>
+                        <p>Включено: шампанское, клубника в шоколаде, завтрак в постель.</p>
+                        
+                        <div class="promo-price">
+                            19 999<span>₽</span>
+                        </div>
+                        
+                        <a href="#booking" class="book-btn">Заказать романтику</a>
+                    </div>
+                </div>
+                
+                <div class="promotion-card fade-in">
+                    <div class="promotion-badge">Семейный отдых</div>
+                    <div class="promotion-header">
+                        <h3>Семейная неделя</h3>
+                    </div>
+                    <div class="promotion-content">
+                        <p>7 дней отдыха для всей семьи по специальной цене! Детям до 12 лет проживание бесплатно.</p>
+                        <p>Мы подготовили детскую программу, анимацию и специальное меню для маленьких гостей.</p>
+                        
+                        <div class="promo-price">
+                            65 000<span>₽</span>
+                        </div>
+                        
+                        <a href="#booking" class="book-btn">Отдых для семьи</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Удобства -->
+    <section id="amenities" class="amenities-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Удобства и услуги</h2>
+                <p class="section-subtitle">Мы создали все условия для вашего комфортного и незабываемого отдыха</p>
+            </div>
+            
+            <div class="amenities-container">
+                <div class="amenity-item fade-in">
+                    <div class="amenity-icon">
+                        <i class="fas fa-hot-tub"></i>
+                    </div>
+                    <h3 class="amenity-title">Баня и чан</h3>
+                    <p>Русская баня на дровах, чан с подогревом. Все для здоровья и релаксации.</p>
+                </div>
+                
+                <div class="amenity-item fade-in">
+                    <div class="amenity-icon">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <h3 class="amenity-title">Питание</h3>
+                    <p>Завтраки "шведский стол", доставка продуктов, услуги личного повара. Возможность заказать пикник на природе.</p>
+                </div>
+                
+                <div class="amenity-item fade-in">
+                    <div class="amenity-icon">
+                        <i class="fas fa-hiking"></i>
+                    </div>
+                    <h3 class="amenity-title">Активный отдых</h3>
+                    <p>Аренда лодок и велосипедов, рыболовные снасти, оборудование для барбекю, зимой - лыжи и снегоходы.</p>
+                </div>
+                
+                <div class="amenity-item fade-in">
+                    <div class="amenity-icon">
+                        <i class="fas fa-spa"></i>
+                    </div>
+                    <h3 class="amenity-title">Спа и wellness</h3>
+                    <p>Массажные кабинеты, спа-процедуры, йога на природе, медитации у озера. Профессиональные массажисты.</p>
+                </div>
+                
+                <div class="amenity-item fade-in">
+                    <div class="amenity-icon">
+                        <i class="fas fa-child"></i>
+                    </div>
+                    <h3 class="amenity-title">Для детей</h3>
+                    <p>Детские площадки, игровые комнаты, анимация, мастер-классы, безопасная территория, няня по запросу.</p>
+                </div>
+
+                  <div class="amenity-item fade-in">
+                    <div class="amenity-icon">
+                        <i class="fas fa-child"></i>
+                    </div>
+                    <h3 class="amenity-title">Для детей</h3>
+                    <p>Детские площадки, игровые комнаты, анимация, мастер-классы, безопасная территория, няня по запросу.</p>
+                </div>
+
+                  <div class="amenity-item fade-in">
+                    <div class="amenity-icon">
+                        <i class="fas fa-child"></i>
+                    </div>
+                    <h3 class="amenity-title">Для детей</h3>
+                    <p>Детские площадки, игровые комнаты, анимация, мастер-классы, безопасная территория, няня по запросу.</p>
+                </div>
+                
+                <div class="amenity-item fade-in">
+                    <div class="amenity-icon">
+                        <i class="fas fa-concierge-bell"></i>
+                    </div>
+                    <h3 class="amenity-title">Дополнительные услуги</h3>
+                    <p>Трансфер, организация праздников, фотосессии, экскурсии, услуги гида, доставка дров и угля.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Галерея -->
+    <section id="gallery" class="gallery-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Галерея</h2>
+                <p class="section-subtitle">Посмотрите, как выглядит наш комплекс и окружающая природа в разные сезоны</p>
+            </div>
+            
+            <div class="gallery-container">
+                <div class="gallery-item" data-index="0" style="background-image: url('img/лес.jpg');"></div>
+                <div class="gallery-item" data-index="1" style="background-image: url('img/инта 2.jpg');"></div>
+                <div class="gallery-item" data-index="2" style="background-image: url('img/инта 2.jpg');"></div>
+                <div class="gallery-item" data-index="3" style="background-image: url('img/инта 2.jpg');"></div>
+                <div class="gallery-item" data-index="4" style="background-image: url('img/инта 2.jpg');"></div>
+                <div class="gallery-item" data-index="5" style="background-image: url('img/инта 2.jpg');"></div>
+                <div class="gallery-item" data-index="6" style="background-image: url('img/инта 2.jpg');"></div>
+                <div class="gallery-item" data-index="7" style="background-image: url('img/инта 2.jpg');"></div>
+                <div class="gallery-item" data-index="8" style="background-image: url('img/инта 2.jpg');"></div>
+                <div class="gallery-item" data-index="9" style="background-image: url('img/инта 2.jpg');"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Модальное окно для галереи -->
+    <div class="gallery-modal" id="galleryModal">
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose">&times;</button>
+            <img class="modal-image" id="modalImage" src="" alt="Фото галереи">
+            <div class="modal-nav">
+                <button class="modal-prev" id="modalPrev">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="modal-next" id="modalNext">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+            <div class="modal-counter" id="modalCounter">1 / 10</div>
+        </div>
+    </div>
+
+    <!-- КАЛЕНДАРЬ 2026 СО СЛАЙДЕРОМ -->
+    <section id="calendar" class="calendar-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Календарь доступности 2026</h2>
+                <p class="section-subtitle">Проверьте свободные даты для бронирования наших шале</p>
+            </div>
+            
+            <div class="calendar-slider-container">
+                <div class="calendar-slider">
+                    <!-- Январь 2026 -->
+                    <div class="calendar-slide active">
+    <div class="calendar-container">
+        <h3 class="month-name">Январь 2026</h3>
+        <div class="calendar-grid">
+            <div class="calendar-day">Пн</div><div class="calendar-day">Вт</div>
+            <div class="calendar-day">Ср</div><div class="calendar-day">Чт</div>
+            <div class="calendar-day">Пт</div><div class="calendar-day">Сб</div>
+            <div class="calendar-day">Вс</div>
+            
+            <!-- Январь начинается с четверга (1 января = четверг) -->
+            <div class="calendar-day"></div><div class="calendar-day"></div>
+            <div class="calendar-day"></div><div class="calendar-day available">1</div>
+            <div class="calendar-day available">2</div><div class="calendar-day available">3</div>
+            <div class="calendar-day busy">4</div> <!-- Воскресенье 4 января - занято -->
+            
+            <div class="calendar-day busy">5</div><div class="calendar-day available">6</div>
+            <div class="calendar-day available">7</div><div class="calendar-day available">8</div>
+            <div class="calendar-day available">9</div><div class="calendar-day busy">10</div>
+            <div class="calendar-day busy">11</div>
+            
+            <div class="calendar-day available">12</div><div class="calendar-day available">13</div>
+            <div class="calendar-day available">14</div><div class="calendar-day available">15</div>
+            <div class="calendar-day available">16</div><div class="calendar-day available">17</div>
+            <div class="calendar-day available">18</div>
+            
+            <div class="calendar-day available">19</div><div class="calendar-day available">20</div>
+            <div class="calendar-day busy">21</div><div class="calendar-day busy">22</div> <!-- Среда-четверг 21-22 - занято -->
+            <div class="calendar-day busy">23</div><div class="calendar-day available">24</div>
+            <div class="calendar-day available">25</div>
+            
+            <div class="calendar-day available">26</div><div class="calendar-day available">27</div>
+            <div class="calendar-day available">28</div><div class="calendar-day available">29</div>
+            <div class="calendar-day available">30</div><div class="calendar-day available">31</div>
+            <div class="calendar-day"></div>
+        </div>
+    </div>
+</div>
+                    
+                    <!-- Февраль 2026 -->
+<div class="calendar-slide">
+    <div class="calendar-container">
+        <h3 class="month-name">Февраль 2026</h3>
+        <div class="calendar-grid">
+            <div class="calendar-day">Пн</div><div class="calendar-day">Вт</div>
+            <div class="calendar-day">Ср</div><div class="calendar-day">Чт</div>
+            <div class="calendar-day">Пт</div><div class="calendar-day">Сб</div>
+            <div class="calendar-day">Вс</div>
+            
+            <!-- Февраль начинается с воскресенья -->
+            <div class="calendar-day available">1</div><div class="calendar-day available">2</div>
+            <div class="calendar-day available">3</div><div class="calendar-day available">4</div>
+            <div class="calendar-day available">5</div><div class="calendar-day available">6</div>
+            <div class="calendar-day available">7</div>
+            
+            <div class="calendar-day available">8</div><div class="calendar-day busy">9</div>
+            <div class="calendar-day busy">10</div><div class="calendar-day busy">11</div>
+            <div class="calendar-day available">12</div><div class="calendar-day available">13</div>
+            <div class="calendar-day available">14</div>
+            
+            <div class="calendar-day available">15</div><div class="calendar-day available">16</div>
+            <div class="calendar-day available">17</div><div class="calendar-day available">18</div>
+            <div class="calendar-day available">19</div><div class="calendar-day available">20</div>
+            <div class="calendar-day busy">21</div>
+            
+            <div class="calendar-day busy">22</div><div class="calendar-day busy">23</div>
+            <div class="calendar-day available">24</div><div class="calendar-day available">25</div>
+            <div class="calendar-day available">26</div><div class="calendar-day available">27</div>
+            <div class="calendar-day available">28</div>
+        </div>
+    </div>
+</div>
+                    
+                    <!-- Март 2026 -->
+                    <div class="calendar-slide">
+                        <div class="calendar-container">
+                            <h3 class="month-name">Март 2026</h3>
+                            <div class="calendar-grid">
+                                <div class="calendar-day">Пн</div><div class="calendar-day">Вт</div>
+                                <div class="calendar-day">Ср</div><div class="calendar-day">Чт</div>
+                                <div class="calendar-day">Пт</div><div class="calendar-day">Сб</div>
+                                <div class="calendar-day">Вс</div>
+                                
+                                <!-- Март начинается с воскресенья -->
+                                <div class="calendar-day available">1</div><div class="calendar-day available">2</div>
+                                <div class="calendar-day available">3</div><div class="calendar-day busy">4</div>
+                                <div class="calendar-day busy">5</div><div class="calendar-day available">6</div>
+                                <div class="calendar-day available">7</div>
+                                
+                                <div class="calendar-day available">8</div><div class="calendar-day available">9</div>
+                                <div class="calendar-day busy">10</div><div class="calendar-day busy">11</div>
+                                <div class="calendar-day available">12</div><div class="calendar-day available">13</div>
+                                <div class="calendar-day available">14</div>
+                                
+                                <div class="calendar-day available">15</div><div class="calendar-day available">16</div>
+                                <div class="calendar-day available">17</div><div class="calendar-day available">18</div>
+                                <div class="calendar-day available">19</div><div class="calendar-day available">20</div>
+                                <div class="calendar-day busy">21</div>
+                                
+                                <div class="calendar-day busy">22</div><div class="calendar-day busy">23</div>
+                                <div class="calendar-day available">24</div><div class="calendar-day available">25</div>
+                                <div class="calendar-day available">26</div><div class="calendar-day available">27</div>
+                                <div class="calendar-day available">28</div>
+                                
+                                <div class="calendar-day available">29</div><div class="calendar-day available">30</div>
+                                <div class="calendar-day available">31</div>
+                                <div class="calendar-day"></div><div class="calendar-day"></div>
+                                <div class="calendar-day"></div><div class="calendar-day"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Апрель 2026 -->
+                    <div class="calendar-slide">
+                        <div class="calendar-container">
+                            <h3 class="month-name">Апрель 2026</h3>
+                            <div class="calendar-grid">
+                                <div class="calendar-day">Пн</div><div class="calendar-day">Вт</div>
+                                <div class="calendar-day">Ср</div><div class="calendar-day">Чт</div>
+                                <div class="calendar-day">Пт</div><div class="calendar-day">Сб</div>
+                                <div class="calendar-day">Вс</div>
+                                
+                                <!-- Апрель начинается со среды -->
+                                <div class="calendar-day"></div><div class="calendar-day"></div>
+                                <div class="calendar-day available">1</div><div class="calendar-day available">2</div>
+                                <div class="calendar-day available">3</div><div class="calendar-day available">4</div>
+                                <div class="calendar-day available">5</div>
+                                
+                                <div class="calendar-day available">6</div><div class="calendar-day available">7</div>
+                                <div class="calendar-day busy">8</div><div class="calendar-day busy">9</div>
+                                <div class="calendar-day busy">10</div><div class="calendar-day available">11</div>
+                                <div class="calendar-day available">12</div>
+                                
+                                <div class="calendar-day available">13</div><div class="calendar-day available">14</div>
+                                <div class="calendar-day available">15</div><div class="calendar-day available">16</div>
+                                <div class="calendar-day available">17</div><div class="calendar-day available">18</div>
+                                <div class="calendar-day available">19</div>
+                                
+                                <div class="calendar-day available">20</div><div class="calendar-day busy">21</div>
+                                <div class="calendar-day busy">22</div><div class="calendar-day busy">23</div>
+                                <div class="calendar-day available">24</div><div class="calendar-day available">25</div>
+                                <div class="calendar-day available">26</div>
+                                
+                                <div class="calendar-day available">27</div><div class="calendar-day available">28</div>
+                                <div class="calendar-day available">29</div><div class="calendar-day available">30</div>
+                                <div class="calendar-day"></div><div class="calendar-day"></div>
+                                <div class="calendar-day"></div><div class="calendar-day"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Кнопки навигации слайдера -->
+                <button class="calendar-prev">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="calendar-next">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                
+                <!-- Точки слайдера -->
+                <div class="calendar-dots">
+                    <div class="calendar-dot active" data-slide="0"></div>
+                    <div class="calendar-dot" data-slide="1"></div>
+                    <div class="calendar-dot" data-slide="2"></div>
+                    <div class="calendar-dot" data-slide="3"></div>
+                </div>
+            </div>
+            
+            <div class="calendar-legend">
+                <div class="legend-item">
+                    <div class="legend-color legend-available"></div>
+                    <span>Свободно для бронирования</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color legend-busy"></div>
+                    <span>Занято / Забронировано</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Бронирование -->
+    <section id="booking" class="booking-section">
+        <div class="container">
+            <h2>Готовы к незабываемому отдыху?</h2>
+            <p>Забронируйте свое идеальное шале прямо сейчас. Наши менеджеры помогут подобрать оптимальный вариант и ответят на все вопросы.</p>
+            
+            <div class="booking-buttons">
+                <a href="tel:+79131503539" class="booking-btn">
+                    <i class="fas fa-phone-alt"></i>
+                    Позвонить: 8 (913) 150-35-39
+                </a>
+                <a href="https://wa.me/79131503539" target="_blank" class="booking-btn secondary">
+                    <i class="fab fa-whatsapp"></i>
+                    Написать в WhatsApp
+                </a>
+                <a href="mailto:booking@chalet-seal.ru" class="booking-btn secondary">
+                    <i class="fas fa-envelope"></i>
+                    Написать на почту
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Футер -->
+    <footer>
+        <div class="container">
+            <div class="footer-container">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-mountain"></i>
+                        Шале-Тюленя
+                    </div>
+                    <p>Премиум отдых в лесу с банями и купелями. Комфортабельные шале в самом сердце природы Карелии.</p>
+                    
+                    <div class="footer-contact">
+                        <i class="fas fa-phone-alt"></i>
+                        <a href="tel:+79131503539">8 (913) 150-35-39</a>
+                    </div>
+                    <div class="footer-contact">
+                        <i class="fas fa-envelope"></i>
+                        <a href="mailto:info@chalet-seal.ru">info@chalet-seal.ru</a>
+                    </div>
+                    <div class="footer-contact">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Омск, Лоухский район</span>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Быстрые ссылки</h3>
+                    <ul class="footer-links">
+                        <li><a href="#houses">Наше шале</a></li>
+                        <li><a href="#locations">Локации</a></li>
+                        <li><a href="#promotions">Акции</a></li>
+                        <li><a href="#amenities">Удобства</a></li>
+                        <li><a href="#gallery">Галерея</a></li>
+                        <li><a href="#calendar">Календарь</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Информация</h3>
+                    <ul class="footer-links">
+                        <li><a href="#" onclick="showPage('how-to-get')">Как добраться</a></li>
+                        <li><a href="#" onclick="showPage('reviews')">Отзывы</a></li>
+                        <li><a href="#" onclick="showPage('faq')">Частые вопросы</a></li>
+                        <li><a href="#" onclick="showPage('privacy')">Политика конфиденциальности</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <div>&copy; 2025 Шале-Тюленя. Все права защищены.</div>
+                <div class="social-links">
+                    <a href="#" class="social-link"><i class="fab fa-vk"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-telegram"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Кнопка "Наверх" -->
+    <button class="scroll-to-top" id="scrollToTopBtn">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+
+    <!-- Cookies уведомление -->
+    <div class="cookies-notice" id="cookiesNotice">
+        <p>Мы используем файлы cookie для улучшения работы сайта. Оставаясь на сайте, вы соглашаетесь с <a href="#" onclick="showPage('privacy')">Политикой конфиденциальности</a>.</p>
+        <button class="cookies-btn" id="acceptCookies">Принять</button>
+    </div>
+
+    <!-- Контейнер для отдельных страниц -->
+    <div id="pageContainer" class="page-container" style="display: none;">
+        <div class="container">
+            <div id="pageContent"></div>
+        </div>
+    </div>
+
+    <script>
+    // ========== ОСНОВНОЙ JAVASCRIPT ==========
+    
+    // Темная тема
+    const themeToggle = document.getElementById('themeToggle');
+    const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
+    
+    if (localStorage.getItem('theme') === 'dark' || 
+        (localStorage.getItem('theme') === null && prefersDarkScheme.matches)) {
+        document.body.classList.add('dark-theme');
+        themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+    }
+    
+    themeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark-theme');
+        const isDark = document.body.classList.contains('dark-theme');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        themeToggle.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+    });
+    
+    // Мобильное меню
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const navMenu = document.querySelector('.nav-menu');
+    
+    mobileMenuBtn.addEventListener('click', () => {
+        navMenu.classList.toggle('active');
+        mobileMenuBtn.innerHTML = navMenu.classList.contains('active') 
+            ? '<i class="fas fa-times"></i>' 
+            : '<i class="fas fa-bars"></i>';
+    });
+    
+    // Закрыть меню при клике на ссылку
+    document.querySelectorAll('.nav-menu a').forEach(link => {
+        link.addEventListener('click', () => {
+            navMenu.classList.remove('active');
+            mobileMenuBtn.innerHTML = '<i class="fas fa-bars"></i>';
+        });
+    });
+    
+    // Слайдер героя
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.dot');
+    const prevSlideBtn = document.querySelector('.prev-slide');
+    const nextSlideBtn = document.querySelector('.next-slide');
+    let currentSlide = 0;
+    
+    function showSlide(index) {
+        slides.forEach(slide => slide.classList.remove('active'));
+        dots.forEach(dot => dot.classList.remove('active'));
+        
+        currentSlide = (index + slides.length) % slides.length;
+        slides[currentSlide].classList.add('active');
+        dots[currentSlide].classList.add('active');
+    }
+    
+    dots.forEach((dot, index) => {
+        dot.addEventListener('click', () => showSlide(index));
+    });
+    
+    prevSlideBtn.addEventListener('click', () => showSlide(currentSlide - 1));
+    nextSlideBtn.addEventListener('click', () => showSlide(currentSlide + 1));
+    
+    // Автопереключение слайдов
+    let slideInterval = setInterval(() => showSlide(currentSlide + 1), 5000);
+    
+    // Остановить автопереключение при наведении
+    const heroSlider = document.querySelector('.hero-slider');
+    heroSlider.addEventListener('mouseenter', () => clearInterval(slideInterval));
+    heroSlider.addEventListener('mouseleave', () => {
+        slideInterval = setInterval(() => showSlide(currentSlide + 1), 5000);
+    });
+    
+    // Кнопка "Наверх"
+    const scrollToTopBtn = document.getElementById('scrollToTopBtn');
+    
+    window.addEventListener('scroll', () => {
+        if (window.pageYOffset > 300) {
+            scrollToTopBtn.classList.add('visible');
+        } else {
+            scrollToTopBtn.classList.remove('visible');
+        }
+    });
+    
+    scrollToTopBtn.addEventListener('click', () => {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    });
+    
+    // Cookies уведомление
+    const cookiesNotice = document.getElementById('cookiesNotice');
+    const acceptCookiesBtn = document.getElementById('acceptCookies');
+    
+    if (!localStorage.getItem('cookiesAccepted')) {
+        setTimeout(() => {
+            cookiesNotice.classList.remove('hidden');
+        }, 2000);
+    } else {
+        cookiesNotice.classList.add('hidden');
+    }
+    
+    acceptCookiesBtn.addEventListener('click', () => {
+        localStorage.setItem('cookiesAccepted', 'true');
+        cookiesNotice.classList.add('hidden');
+    });
+    
+    // Анимация при скролле
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('fade-in');
+            }
+        });
+    }, observerOptions);
+    
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+    
+    // ========== ВИДЕО МОДАЛЬНОЕ ОКНО ==========
+    
+    const videoModal = document.getElementById('videoModal');
+    const videoLoading = document.getElementById('videoLoading');
+    let currentVideoId = '';
+    
+    // Функция открытия видео модального окна
+    function openVideoModal(videoId) {
+        currentVideoId = videoId;
+        videoModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        
+        // Показать индикатор загрузки
+        videoLoading.style.display = 'flex';
+        
+        // Скрыть все видео
+        document.querySelectorAll('.custom-video').forEach(video => {
+            video.classList.remove('active');
+            video.pause();
+            video.currentTime = 0;
+        });
+        
+        // Показать нужное видео
+        const targetVideo = document.getElementById(`${videoId}Video`);
+        if (targetVideo) {
+            // Загрузить видео
+            targetVideo.load();
+            
+            // Когда видео загружено, скрыть индикатор загрузки и показать видео
+            targetVideo.addEventListener('loadeddata', function() {
+                videoLoading.style.display = 'none';
+                targetVideo.classList.add('active');
+                // Автовоспроизведение
+                targetVideo.play().catch(e => {
+                    console.log('Автовоспроизведение не сработало, пользователь должен нажать play');
+                });
+            });
+            
+            // Обработчик ошибки загрузки видео
+            targetVideo.addEventListener('error', function() {
+                videoLoading.innerHTML = `
+                    <div style="text-align: center;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; margin-bottom: 20px;"></i>
+                        <div>Видео не загружено</div>
+                        <div style="font-size: 12px; margin-top: 10px;">
+                            Проверьте путь к файлу: ${targetVideo.querySelector('source').src}
+                        </div>
+                        <button onclick="closeVideoModal()" style="margin-top: 20px; padding: 10px 20px; background: var(--forest-green); color: white; border: none; border-radius: 5px; cursor: pointer;">
+                            Закрыть
+                        </button>
+                    </div>
+                `;
+            });
+        } else {
+            // Если видео не найдено
+            videoLoading.innerHTML = `
+                <div style="text-align: center;">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 48px; margin-bottom: 20px;"></i>
+                    <div>Видео не найдено</div>
+                    <div style="font-size: 12px; margin-top: 10px;">
+                        ID видео: ${videoId}
+                    </div>
+                    <button onclick="closeVideoModal()" style="margin-top: 20px; padding: 10px 20px; background: var(--forest-green); color: white; border: none; border-radius: 5px; cursor: pointer;">
+                        Закрыть
+                    </button>
+                </div>
+            `;
+        }
+    }
+    
+    // Функция закрытия видео модального окна
+    function closeVideoModal() {
+        videoModal.classList.remove('active');
+        document.body.style.overflow = 'auto';
+        
+        // Остановить все видео
+        document.querySelectorAll('.custom-video').forEach(video => {
+            video.pause();
+            video.currentTime = 0;
+            video.classList.remove('active');
+        });
+        
+        // Сбросить индикатор загрузки
+        videoLoading.style.display = 'flex';
+        videoLoading.innerHTML = `
+            <div class="video-loading-spinner"></div>
+            <div>Загрузка видео...</div>
+        `;
+    }
+    
+    // Закрытие по клику на фон
+    videoModal.addEventListener('click', (e) => {
+        if (e.target === videoModal) {
+            closeVideoModal();
+        }
+    });
+    
+    // Закрытие по клавише Esc
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && videoModal.classList.contains('active')) {
+            closeVideoModal();
+        }
+    });
+    
+    // ========== ГАЛЕРЕЯ С МОДАЛЬНЫМ ОКНОМ ==========
+    const galleryItems = document.querySelectorAll('.gallery-item');
+    const galleryModal = document.getElementById('galleryModal');
+    const modalImage = document.getElementById('modalImage');
+    const modalClose = document.getElementById('modalClose');
+    const modalPrev = document.getElementById('modalPrev');
+    const modalNext = document.getElementById('modalNext');
+    const modalCounter = document.getElementById('modalCounter');
+    let currentImageIndex = 0;
+    
+    // Массив URL изображений
+    const galleryImages = [
+        'img/инта 2.jpg',
+        'img/лес.jpg',
+        'img/инта 2.jpg',
+        'img/инта 2.jpg',
+        'img/инта 2.jpg',
+        'img/инта 2.jpg',
+        'img/инта 2.jpg',
+        'img/инта 2.jpg',
+        'img/инта 2.jpg',
+        'img/инта 2.jpg'
+    ];
+    
+    // Открытие модального окна
+    galleryItems.forEach((item, index) => {
+        item.addEventListener('click', () => {
+            currentImageIndex = index;
+            updateModal();
+            galleryModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+    });
+    
+    // Обновление содержимого модального окна
+    function updateModal() {
+        modalImage.src = galleryImages[currentImageIndex];
+        modalCounter.textContent = `${currentImageIndex + 1} / ${galleryImages.length}`;
+    }
+    
+    // Закрытие модального окна
+    modalClose.addEventListener('click', () => {
+        galleryModal.classList.remove('active');
+        document.body.style.overflow = 'auto';
+    });
+    
+    // Закрытие по клику на фон
+    galleryModal.addEventListener('click', (e) => {
+        if (e.target === galleryModal) {
+            galleryModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+    });
+    
+    // Навигация по изображениям
+    modalPrev.addEventListener('click', () => {
+        currentImageIndex = (currentImageIndex - 1 + galleryImages.length) % galleryImages.length;
+        updateModal();
+    });
+    
+    modalNext.addEventListener('click', () => {
+        currentImageIndex = (currentImageIndex + 1) % galleryImages.length;
+        updateModal();
+    });
+    
+    // Навигация с клавиатуры
+    document.addEventListener('keydown', (e) => {
+        if (!galleryModal.classList.contains('active')) return;
+        
+        if (e.key === 'Escape') {
+            galleryModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        
+        if (e.key === 'ArrowLeft') {
+            currentImageIndex = (currentImageIndex - 1 + galleryImages.length) % galleryImages.length;
+            updateModal();
+        }
+        
+        if (e.key === 'ArrowRight') {
+            currentImageIndex = (currentImageIndex + 1) % galleryImages.length;
+            updateModal();
+        }
+    });
+    
+    // ========== СЛАЙДЕР КАЛЕНДАРЯ 2026 ==========
+    const calendarSlider = document.querySelector('.calendar-slider');
+    const calendarSlides = document.querySelectorAll('.calendar-slide');
+    const calendarDots = document.querySelectorAll('.calendar-dot');
+    const calendarPrevBtn = document.querySelector('.calendar-prev');
+    const calendarNextBtn = document.querySelector('.calendar-next');
+    let currentCalendarSlide = 0;
+    
+    function showCalendarSlide(index) {
+        currentCalendarSlide = (index + calendarSlides.length) % calendarSlides.length;
+        calendarSlider.style.transform = `translateX(-${currentCalendarSlide * 100}%)`;
+        calendarDots.forEach(dot => dot.classList.remove('active'));
+        calendarDots[currentCalendarSlide].classList.add('active');
+    }
+    
+    // Инициализация календаря 2026
+    function initCalendar2026() {
+        calendarDots.forEach((dot, index) => {
+            dot.addEventListener('click', () => showCalendarSlide(index));
+        });
+        
+        if (calendarPrevBtn) {
+            calendarPrevBtn.addEventListener('click', () => showCalendarSlide(currentCalendarSlide - 1));
+        }
+        
+        if (calendarNextBtn) {
+            calendarNextBtn.addEventListener('click', () => showCalendarSlide(currentCalendarSlide + 1));
+        }
+    }
+    
+    // ============================================
+    // SUPABASE: СОХРАНЕНИЕ КАЛЕНДАРЯ
+    // ============================================
+    async function saveCalendarState() {
+        console.log('💾 Начинаем сохранение календаря в Supabase...');
+        
+        // Проверяем, инициализирован ли Supabase
+        if (!supabase) {
+            const initialized = initSupabase();
+            if (!initialized) {
+                console.error('❌ Supabase недоступен, сохраняем локально');
+                return saveCalendarToLocalStorage();
+            }
+        }
+        
+        try {
+            // 1. СОБИРАЕМ ДАННЫЕ ИЗ ВСЕХ МЕСЯЦЕВ
+            const monthsData = [];
+            
+            // calendarSlides - это ваши 4 месяца календаря
+            calendarSlides.forEach((slide, monthIndex) => {
+                const monthNumber = monthIndex + 1; // январь = 1, февраль = 2...
+                const dayData = {};
+                
+                // Собираем данные всех дней этого месяца
+                const days = slide.querySelectorAll('.calendar-day');
+                days.forEach(day => {
+                    const dayNumber = day.textContent.trim();
+                    
+                    // Проверяем, что это число (не "Пн", "Вт" и т.д.)
+                    if (dayNumber && !isNaN(dayNumber)) {
+                        if (day.classList.contains('busy')) {
+                            dayData[dayNumber] = 'busy';
+                        } else if (day.classList.contains('available')) {
+                            dayData[dayNumber] = 'available';
+                        }
+                    }
+                });
+                
+                // Добавляем данные месяца в массив
+                monthsData.push({
+                    year: 2026,
+                    month: monthNumber,
+                    day_data: dayData,
+                    updated_at: new Date().toISOString()
+                });
+            });
+            
+            console.log(`📊 Собрано данных: ${monthsData.length} месяцев`);
+            
+            // 2. СОХРАНЯЕМ КАЖДЫЙ МЕСЯЦ В SUPABASE
+            const savePromises = monthsData.map(async (monthData) => {
+                const { error } = await supabase
+                    .from('chalet_calendar')
+                    .upsert({
+                        year: monthData.year,
+                        month: monthData.month,
+                        day_data: monthData.day_data,
+                        updated_at: monthData.updated_at
+                    }, {
+                        onConflict: 'year,month', // Обновляем если уже существует
+                        ignoreDuplicates: false
+                    });
+                
+                if (error) {
+                    throw new Error(`Ошибка сохранения месяца ${monthData.month}: ${error.message}`);
+                }
+                
+                return monthData.month;
+            });
+            
+            // Ждем сохранения всех месяцев
+            const savedMonths = await Promise.all(savePromises);
+            
+            console.log(`✅ Календарь сохранен в Supabase! Месяцы: ${savedMonths.join(', ')}`);
+            
+            // Показываем уведомление в админ-режиме
+            if (adminMode) {
+                showNotification('Календарь сохранен в облако!', 'success');
+            }
+            
+            return true;
+            
+        } catch (error) {
+            console.error('❌ Ошибка сохранения в Supabase:', error);
+            
+            // Запасной вариант: сохраняем локально
+            console.log('📦 Используем локальное сохранение как запасной вариант');
+            saveCalendarToLocalStorage();
+            
+            if (adminMode) {
+                showNotification(`Ошибка: ${error.message}. Сохранено локально.`, 'error');
+            }
+            
+            return false;
+        }
+    }
+    
+    // ============================================
+    // SUPABASE: ЗАГРУЗКА КАЛЕНДАРЯ
+    // ============================================
+    async function loadCalendarState() {
+        console.log('📥 Загружаем календарь из Supabase...');
+        
+        // Проверяем подключение к Supabase
+        if (!supabase) {
+            const initialized = initSupabase();
+            if (!initialized) {
+                console.warn('⚠️ Supabase недоступен, загружаем из localStorage');
+                return loadCalendarFromLocalStorage();
+            }
+        }
+        
+        // Сначала тестируем подключение
+        const isConnected = await testSupabaseConnection();
+        if (!isConnected) {
+            console.warn('⚠️ Нет подключения к Supabase, используем localStorage');
+            return loadCalendarFromLocalStorage();
+        }
+        
+        try {
+            // 1. ЗАГРУЖАЕМ ДАННЫЕ ИЗ SUPABASE
+            const { data, error } = await supabase
+                .from('chalet_calendar')
+                .select('year, month, day_data')
+                .eq('year', 2026)
+                .in('month', [1, 2, 3, 4]) // Только нужные нам месяцы
+                .order('month', { ascending: true });
+            
+            if (error) {
+                throw error;
+            }
+            
+            // 2. ЕСЛИ ДАННЫЕ ЕСТЬ - ПРИМЕНЯЕМ ИХ
+            if (data && data.length > 0) {
+                console.log(`✅ Загружено ${data.length} месяцев из Supabase`);
+                
+                data.forEach(monthData => {
+                    const monthIndex = monthData.month - 1; // январь = 0
+                    
+                    // Находим нужный слайд календаря
+                    if (monthIndex >= 0 && monthIndex < calendarSlides.length) {
+                        const slide = calendarSlides[monthIndex];
+                        applyMonthDataToSlide(slide, monthData.day_data);
+                    }
+                });
+                
+                return true;
+            } else {
+                console.log('ℹ️ В Supabase нет данных, используем значения по умолчанию');
+                return false;
+            }
+            
+        } catch (error) {
+            console.error('❌ Ошибка загрузки из Supabase:', error);
+            
+            // Запасной вариант
+            console.log('📦 Загружаем из localStorage');
+            return loadCalendarFromLocalStorage();
+        }
+    }
+    
+    // ============================================
+    // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+    // ============================================
+    
+    // Применяет данные месяца к слайду календаря
+    function applyMonthDataToSlide(slide, dayData) {
+        const days = slide.querySelectorAll('.calendar-day');
+        
+        days.forEach(day => {
+            const dayNumber = day.textContent.trim();
+            
+            if (dayNumber && dayData[dayNumber]) {
+                // Удаляем старые классы
+                day.classList.remove('available', 'busy');
+                
+                // Добавляем правильный класс
+                if (dayData[dayNumber] === 'busy') {
+                    day.classList.add('busy');
+                } else if (dayData[dayNumber] === 'available') {
+                    day.classList.add('available');
+                }
+            }
+        });
+    }
+    
+    // Локальное сохранение (запасной вариант)
+    function saveCalendarToLocalStorage() {
+        const calendarState = {
+            lastUpdated: new Date().toISOString(),
+            version: '2.0',
+            months: {}
+        };
+        
+        calendarSlides.forEach((slide, monthIndex) => {
+            const monthNumber = monthIndex + 1;
+            const dayData = {};
+            
+            const days = slide.querySelectorAll('.calendar-day');
+            days.forEach(day => {
+                const dayNumber = day.textContent.trim();
+                if (dayNumber && !isNaN(dayNumber)) {
+                    if (day.classList.contains('busy')) {
+                        dayData[dayNumber] = 'busy';
+                    } else if (day.classList.contains('available')) {
+                        dayData[dayNumber] = 'available';
+                    }
+                }
+            });
+            
+            calendarState.months[monthNumber] = dayData;
+        });
+        
+        localStorage.setItem('chalet_calendar_2026_backup', JSON.stringify(calendarState));
+        console.log('📦 Календарь сохранен локально (backup)');
+    }
+    
+    // Локальная загрузка (запасной вариант)
+    function loadCalendarFromLocalStorage() {
+        const saved = localStorage.getItem('chalet_calendar_2026_backup');
+        
+        if (!saved) {
+            return false;
+        }
+        
+        try {
+            const data = JSON.parse(saved);
+            
+            Object.entries(data.months).forEach(([monthStr, dayData]) => {
+                const monthIndex = parseInt(monthStr) - 1;
+                
+                if (monthIndex >= 0 && monthIndex < calendarSlides.length) {
+                    const slide = calendarSlides[monthIndex];
+                    applyMonthDataToSlide(slide, dayData);
+                }
+            });
+            
+            console.log('📦 Календарь загружен из локального backup');
+            return true;
+            
+        } catch (error) {
+            console.error('Ошибка загрузки из localStorage:', error);
+            return false;
+        }
+    }
+    
+    // Показывает уведомление
+    function showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        `;
+        
+        if (type === 'success') {
+            notification.style.backgroundColor = '#27ae60';
+        } else if (type === 'error') {
+            notification.style.backgroundColor = '#e74c3c';
+        } else {
+            notification.style.backgroundColor = '#3498db';
+        }
+        
+        notification.textContent = message;
+        document.body.appendChild(notification);
+        
+        // Автоматическое скрытие через 3 секунды
+        setTimeout(() => {
+            notification.style.opacity = '0';
+            notification.style.transform = 'translateX(100px)';
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 300);
+        }, 3000);
+    }
+    
+    // ========== ОТДЕЛЬНЫЕ СТРАНИЦЫ ==========
+    
+    function showPage(pageType) {
+        document.querySelectorAll('section, footer, header').forEach(el => {
+            el.style.display = 'none';
+        });
+        
+        const pageContainer = document.getElementById('pageContainer');
+        const pageContent = document.getElementById('pageContent');
+        
+        pageContainer.style.display = 'block';
+        pageContainer.scrollIntoView({ behavior: 'smooth' });
+        
+        let pageHTML = '';
+        let pageTitle = '';
+        
+        switch(pageType) {
+            case 'how-to-get':
+                pageTitle = 'Как добраться';
+                pageHTML = `
+                    <div class="page-header">
+                        <h1 class="section-title">Как добраться до Шале-Тюленя</h1>
+                        <p class="section-subtitle">Подробная информация о маршрутах и транспорте</p>
+                    </div>
+                    <div class="page-content">
+                        <div class="route-content">
+                            <h2>Наше расположение</h2>
+                            <p>Комплекс «Шале-Тюленя» расположен в живописном месте Омска, в Лоухском районе, на берегу озера Светлое. Удаленность от городской суеты гарантирует полное уединение с природой.</p>
+                            
+                            <div class="map-link-container">
+                                <p><strong>Откройте расположение в 2GIS:</strong></p>
+                                <a href="https://2gis.ru/petrozavodsk/firm/70000001041366998?m=33.108249%2C61.801767%2F15.21" 
+                                   target="_blank" 
+                                   class="map-link">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    Открыть карту 2GIS
+                                </a>
+                                <p style="margin-top: 10px; font-size: 14px; color: #666;">
+                                    <i class="fas fa-info-circle"></i>
+                                    Нажмите на ссылку, чтобы открыть интерактивную карту с нашим расположением
+                                </p>
+                            </div>
+                            
+                            <h2>Наши контакты для связи</h2>
+                            <div class="contacts-container">
+                                <div class="contact-card">
+                                    <div class="contact-icon">
+                                        <i class="fas fa-phone-alt"></i>
+                                    </div>
+                                    <h3>Телефон</h3>
+                                    <div class="contact-info">
+                                        <div class="contact-item">
+                                            <i class="fas fa-phone"></i>
+                                            <a href="tel:+79131503539">+8 (913) 150-35-39</a>
+                                        </div>
+                                        <div class="contact-item">
+                                            <i class="fas fa-mobile-alt"></i>
+                                            <a href="tel:+79131503539">+8 (913) 150-35-39</a>
+                                        </div>
+                                    </div>
+                                    <div class="contact-action">
+                                        <a href="tel:+79131503539" class="book-btn">
+                                            <i class="fas fa-phone"></i>
+                                            Позвонить
+                                        </a>
+                                    </div>
+                                </div>
+                                
+                                <div class="contact-card">
+                                    <div class="contact-icon">
+                                        <i class="fas fa-comments"></i>
+                                    </div>
+                                    <h3>Мессенджеры</h3>
+                                    <div class="contact-info">
+                                        <div class="contact-item">
+                                            <i class="fab fa-whatsapp"></i>
+                                            <a href="https://wa.me/@maximUusssja" target="_blank">WhatsApp</a>
+                                        </div>
+                                        <div class="contact-item">
+                                            <i class="fab fa-telegram"></i>
+                                            <a href="https://t.me/maximUusssja" target="_blank">Telegram</a>
+                                        </div>
+                                        <div class="contact-item">
+                                            <i class="fab fa-vk"></i>
+                                            <a href="https://vk.com/chalet_seal" target="_blank">ВКонтакте</a>
+                                        </div>
+                                    </div>
+                                    <div class="contact-action">
+                                        <a href="https://wa.me/79131503539" target="_blank" class="book-btn">
+                                            <i class="fab fa-whatsapp"></i>
+                                            Написать в WhatsApp
+                                        </a>
+                                    </div>
+                                </div>
+                                
+                                <div class="contact-card">
+                                    <div class="contact-icon">
+                                        <i class="fas fa-envelope"></i>
+                                    </div>
+                                    <h3>Электронная почта</h3>
+                                    <div class="contact-info">
+                                        <div class="contact-item">
+                                            <i class="fas fa-envelope"></i>
+                                            <a href="mailto:booking@chalet-seal.ru">booking@chalet-seal.ru</a>
+                                        </div>
+                                        <div class="contact-item">
+                                            <i class="fas fa-envelope"></i>
+                                            <a href="mailto:info@chalet-seal.ru">info@chalet-seal.ru</a>
+                                        </div>
+                                    </div>
+                                    <div class="contact-action">
+                                        <a href="mailto:booking@chalet-seal.ru" class="book-btn">
+                                            <i class="fas fa-envelope"></i>
+                                            Написать на почту
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <h2>Транспортные варианты</h2>
+                            <div class="transport-options">
+                                <div class="transport-card">
+                                    <div class="transport-icon">
+                                        <i class="fas fa-car"></i>
+                                    </div>
+                                    <h3>На автомобиле</h3>
+                                    <p>По трассе Р-21 «Кола» до поворота на поселок Лоухи, далее 15 км по лесной дороге с указателями.</p>
+                                    <p><strong>Время в пути:</strong> 3-3.5 часа от Петрозаводска</p>
+                                    <p><strong>Координаты:</strong> 66.0845° N, 33.0455° E</p>
+                                </div>
+                                
+                                <div class="transport-card">
+                                    <div class="transport-icon">
+                                        <i class="fas fa-train"></i>
+                                    </div>
+                                    <h3>На поезде</h3>
+                                    <p>До станции «Лоухи» (поезда Москва-Мурманск), далее трансфер от комплекса (заказывается заранее).</p>
+                                    <p><strong>Время в пути:</strong> от 24 часов из Москвы</p>
+                                    <p><strong>Стоимость трансфера:</strong> 1500 ₽</p>
+                                </div>
+                                
+                                <div class="transport-card">
+                                    <div class="transport-icon">
+                                        <i class="fas fa-plane"></i>
+                                    </div>
+                                    <h3>На самолете</h3>
+                                    <p>До аэропорта Петрозаводска, далее аренда автомобиля или заказ трансфера от комплекса.</p>
+                                    <p><strong>Время в пути:</strong> 2 часа из Москвы + трансфер</p>
+                                    <p><strong>Авиакомпании:</strong> Аэрофлот, S7, Победа</p>
+                                </div>
+                            </div>
+                            
+                            <h2>Подробный маршрут на автомобиле</h2>
+                            <ul>
+                                <li><strong>Из Петрозаводска:</strong> по трассе Р-21 «Кола» на север 220 км</li>
+                                <li><strong>Поворот:</strong> у поселка Лоухи повернуть по указателю «Шале-Тюлень»</li>
+                                <li><strong>Последние 15 км:</strong> лесная гравийная дорога (проходима для любого транспорта)</li>
+                                <li><strong>Координаты для навигатора:</strong> 66.0845° N, 33.0455° E</li>
+                                <li><strong>Что важно знать:</strong> на территории комплекса есть бесплатная парковка</li>
+                                <li><strong>Рекомендации:</strong> сообщайте о времени приезда за 24 часа для организации встречи</li>
+                            </ul>
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 40px;">
+                            <button onclick="goBack()" class="book-btn">
+                                <i class="fas fa-arrow-left"></i>
+                                Вернуться на главную
+                            </button>
+                        </div>
+                    </div>
+                `;
+                break;
+                
+            case 'reviews':
+                pageTitle = 'Отзывы';
+                pageHTML = `
+                    <div class="page-header">
+                        <h1 class="section-title">Отзывы наших гостей</h1>
+                        <p class="section-subtitle">Что говорят те, кто уже отдохнул в наших шале</p>
+                    </div>
+                    <div class="page-content">
+                        <div class="review-item">
+                            <div class="review-header">
+                                <div class="review-author">Анна и Дмитрий, Москва</div>
+                                <div class="review-date">15 марта 2024</div>
+                            </div>
+                            <div class="review-text">
+                                <p>Отдыхали в шале "Тюленье" на 8 марта. Впечатления потрясающие! Особенно понравилась баня с купелью на улице - невероятные ощущения. Персонал очень внимательный, все вопросы решались мгновенно. Обязательно вернемся летом!</p>
+                            </div>
+                        </div>
+                        
+                        <div class="review-item">
+                            <div class="review-header">
+                                <div class="review-author">Семья Петровых, Санкт-Петербург</div>
+                                <div class="review-date">3 марта 2024</div>
+                            </div>
+                            <div class="review-text">
+                                <p>Брали шале "Медвежье" на неделю с детьми. Дети в восторге от природы, катались на лыжах, кормили белок. Взрослые оценили банный комплекс и уютные вечера у камина. Кухня оборудована всем необходимым. Отличное место для семейного отдыха!</p>
+                            </div>
+                        </div>
+                        
+                        <div class="review-item">
+                            <div class="review-header">
+                                <div class="review-author">Ольга, Екатеринбург</div>
+                                <div class="review-date">25 февраля 2024</div>
+                            </div>
+                            <div class="review-text">
+                                <p>Приезжали на романтический уикенд. Шале "Лесное" оказалось именно таким, как на фотографиях - уютное, чистое, с прекрасным видом из окна. Особенно понравился завтрак в постель - очень милый бонус! Спасибо за прекрасные выходные.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="review-item">
+                            <div class="review-header">
+                                <div class="review-author">Корпоративная группа, Москва</div>
+                                <div class="review-date">10 февраля 2024</div>
+                            </div>
+                            <div class="review-text">
+                                <p>Проводили корпоратив в шале "Медвежье". Вместилось 8 человек, всем хватило места. Организовали банкет на природе - было здорово! Баня на дровах, купель, шашлыки - что еще нужно для идеального корпоратива? Отдельное спасибо за помощь в организации!</p>
+                            </div>
+                        </div>
+                        
+                        <h2 style="margin-top: 40px;">Оставить отзыв</h2>
+                        <p>Поделитесь своими впечатлениями об отдыхе в наших шале. Ваш отзыв поможет другим гостям сделать правильный выбор.</p>
+                        
+                        <div class="contacts-container" style="margin-top: 30px;">
+                            <div class="contact-card">
+                                <div class="contact-icon">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <h3>Написать отзыв</h3>
+                                <div class="contact-info">
+                                    <div class="contact-item">
+                                        <i class="fas fa-envelope"></i>
+                                        <a href="mailto:reviews@chalet-seal.ru">reviews@chalet-seal.ru</a>
+                                    </div>
+                                </div>
+                                <div class="contact-action">
+                                    <a href="mailto:reviews@chalet-seal.ru" class="book-btn">
+                                        <i class="fas fa-envelope"></i>
+                                        Отправить отзыв
+                                    </a>
+                                </div>
+                            </div>
+                            
+                            <div class="contact-card">
+                                <div class="contact-icon">
+                                    <i class="fab fa-vk"></i>
+                                </div>
+                                <h3>ВКонтакте</h3>
+                                <div class="contact-info">
+                                    <div class="contact-item">
+                                        <i class="fab fa-vk"></i>
+                                        <a href="https://vk.com/chalet_seal" target="_blank">Группа ВКонтакте</a>
+                                    </div>
+                                </div>
+                                <div class="contact-action">
+                                    <a href="https://vk.com/chalet_seal" target="_blank" class="book-btn">
+                                        <i class="fab fa-vk"></i>
+                                        Оставить отзыв
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 40px;">
+                            <button onclick="goBack()" class="book-btn">
+                                <i class="fas fa-arrow-left"></i>
+                                Вернуться на главную
+                            </button>
+                        </div>
+                    </div>
+                `;
+                break;
+                
+            case 'faq':
+                pageTitle = 'Частые вопросы';
+                pageHTML = `
+                    <div class="page-header">
+                        <h1 class="section-title">Часто задаваемые вопросы</h1>
+                        <p class="section-subtitle">Ответы на самые популярные вопросы об отдыхе в наших шале</p>
+                    </div>
+                    <div class="page-content">
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFAQ(this)">
+                                Какое время заезда и выезда?
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer" style="display: none;">
+                                <p>Заезд с 14:00, выезд до 12:00. При возможности раннего заезда или позднего выезда мы всегда идем навстречу гостям - уточняйте при бронировании.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFAQ(this)">
+                                Что включено в стоимость проживания?
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer" style="display: none;">
+                                <p>В стоимость входит проживание, пользование баней (по расписанию), постельное белье и полотенца, пользование кухней и всей техникой, парковка, Wi-Fi.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFAQ(this)">
+                                Можно ли с животными?
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer" style="display: none;">
+                                <p>Да, мы лояльно относимся к домашним питомцам. Просим только заранее сообщать о приезде с животным и соблюдать чистоту на территории.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFAQ(this)">
+                                Есть ли на территории связь и интернет?
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer" style="display: none;">
+                                <p>На территории работает Wi-Fi, мобильная связь доступна (лучше всего ловит Мегафон и МТС). В шале есть усилители сигнала.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFAQ(this)">
+                                Что нужно взять с собой?
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer" style="display: none;">
+                                <p>Рекомендуем взять удобную одежду и обувь для прогулок, купальники для бани, личные средства гигиены. Все остальное (полотенца, халаты, тапочки для бани) предоставляем мы.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFAQ(this)">
+                                Как организовано питание?
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer" style="display: none;">
+                                <p>В каждом шале есть полностью оборудованная кухня. Вы можете готовить сами, заказать продукты с доставкой или воспользоваться услугами нашего повара. Также доступен завтрак "шведский стол".</p>
+                            </div>
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 40px;">
+                            <button onclick="goBack()" class="book-btn">
+                                <i class="fas fa-arrow-left"></i>
+                                Вернуться на главную
+                            </button>
+                        </div>
+                    </div>
+                `;
+                break;
+                
+            case 'privacy':
+                pageTitle = 'Политика конфиденциальности';
+                pageHTML = `
+                    <div class="page-header">
+                        <h1 class="section-title">Политика конфиденциальности</h1>
+                        <p class="section-subtitle">Как мы защищаем и используем ваши персональные данные</p>
+                    </div>
+                    <div class="page-content">
+                        <h2>1. Общие положения</h2>
+                        <p>Настоящая Политика конфиденциальности персональных данных (далее – Политика конфиденциальности) действует в отношении всей информации, которую сайт Шале-Тюлень, расположенный на доменном имени chalet-seal.ru, может получить о Пользователе во время использования сайта.</p>
+                        
+                        <h2>2. Персональные данные Пользователей, которые обрабатываются</h2>
+                        <p>В рамках настоящей Политики под «персональными данными Пользователя» понимаются:</p>
+                        <ul>
+                            <li>Персональные данные, которые Пользователь предоставляет о себе самостоятельно при оформлении заявки на бронирование или в процессе использования Сервисов сайта</li>
+                            <li>Данные, которые автоматически передаются Сервисам сайта в процессе их использования с помощью установленного на устройстве Пользователя программного обеспечения</li>
+                        </ul>
+                        
+                        <h2>3. Цели обработки персональных данных</h2>
+                        <p>Персональные данные Пользователя обрабатываются в следующих целях:</p>
+                        <ul>
+                            <li>Обработка заявок на бронирование</li>
+                            <li>Связь с Пользователем для уточнения деталей бронирования</li>
+                            <li>Информирование Пользователя о специальных предложениях и акциях</li>
+                            <li>Улучшение качества работы Сервисов</li>
+                        </ul>
+                        
+                        <h2>4. Условия обработки персональных данных</h2>
+                        <p>Обработка персональных данных Пользователя осуществляется без ограничения срока, любым законным способом. Мы принимаем необходимые организационные и технические меры для защиты персональных данных Пользователя от неправомерного или случайного доступа, уничтожения, изменения, блокирования, копирования, распространения, а также от иных неправомерных действий третьих лиц.</p>
+                        
+                        <h2>5. Изменение Политики конфиденциальности</h2>
+                        <p>Мы имеем право вносить изменения в настоящую Политику конфиденциальности. При внесении изменений в актуальной редакции указывается дата последнего обновления. Новая редакция Политики вступает в силу с момента ее размещения, если иное не предусмотрено новой редакцией Политики.</p>
+                        
+                        <h2>6. Контактная информация</h2>
+                        <p>Все предложения или вопросы по настоящей Политике конфиденциальности следует сообщать по адресу: info@chalet-seal.ru</p>
+                        
+                        <p style="margin-top: 30px;"><strong>Дата последнего обновления:</strong> 15 марта 2024 г.</p>
+                        
+                        <div style="text-align: center; margin-top: 40px;">
+                            <button onclick="goBack()" class="book-btn">
+                                <i class="fas fa-arrow-left"></i>
+                                Вернуться на главную
+                            </button>
+                        </div>
+                    </div>
+                `;
+                break;
+        }
+        
+        document.title = `${pageTitle} | Шале-Тюлень`;
+        pageContent.innerHTML = pageHTML;
+        updateNavigationForPage(pageType);
+    }
+    
+    function toggleFAQ(element) {
+        const answer = element.nextElementSibling;
+        const icon = element.querySelector('i');
+        
+        if (answer.style.display === 'none' || answer.style.display === '') {
+            answer.style.display = 'block';
+            icon.classList.remove('fa-chevron-down');
+            icon.classList.add('fa-chevron-up');
+        } else {
+            answer.style.display = 'none';
+            icon.classList.remove('fa-chevron-up');
+            icon.classList.add('fa-chevron-down');
+        }
+    }
+    
+    function goBack() {
+        document.querySelectorAll('section, footer, header').forEach(el => {
+            el.style.display = '';
+        });
+        
+        document.getElementById('pageContainer').style.display = 'none';
+        document.title = 'Шале-Тюлень - Премиум отдых в лесу с банями и купелями';
+        updateNavigationForMain();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    function updateNavigationForPage(pageType) {
+        const navMenu = document.querySelector('.nav-menu');
+        const headerControls = document.querySelector('.header-controls');
+        
+        if (!navMenu.dataset.originalHTML) {
+            navMenu.dataset.originalHTML = navMenu.innerHTML;
+        }
+        
+        if (!headerControls.dataset.originalHTML) {
+            headerControls.dataset.originalHTML = headerControls.innerHTML;
+        }
+        
+        navMenu.innerHTML = `
+            <li><a href="#" onclick="goBack()">Главная</a></li>
+            <li><a href="#" onclick="showPage('how-to-get')">Как добраться</a></li>
+            <li><a href="#" onclick="showPage('reviews')">Отзывы</a></li>
+            <li><a href="#" onclick="showPage('faq')">FAQ</a></li>
+            <li><a href="#" onclick="showPage('privacy')">Конфиденциальность</a></li>
+        `;
+        
+        headerControls.innerHTML = `
+            <button class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon"></i>
+            </button>
+            <button onclick="goBack()" class="book-btn">
+                <i class="fas fa-arrow-left"></i>
+                На главную
+            </button>
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+        `;
+        
+        reinitializeButtons();
+    }
+    
+    function updateNavigationForMain() {
+        const navMenu = document.querySelector('.nav-menu');
+        const headerControls = document.querySelector('.header-controls');
+        
+        if (navMenu.dataset.originalHTML) {
+            navMenu.innerHTML = navMenu.dataset.originalHTML;
+        }
+        
+        if (headerControls.dataset.originalHTML) {
+            headerControls.innerHTML = headerControls.dataset.originalHTML;
+        }
+        
+        reinitializeButtons();
+    }
+    
+    function reinitializeButtons() {
+        const themeToggle = document.getElementById('themeToggle');
+        if (themeToggle) {
+            themeToggle.addEventListener('click', () => {
+                document.body.classList.toggle('dark-theme');
+                const isDark = document.body.classList.contains('dark-theme');
+                localStorage.setItem('theme', isDark ? 'dark' : 'light');
+                themeToggle.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+            });
+            
+            const isDark = document.body.classList.contains('dark-theme');
+            themeToggle.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+        }
+        
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const navMenu = document.querySelector('.nav-menu');
+        
+        if (mobileMenuBtn && navMenu) {
+            mobileMenuBtn.addEventListener('click', () => {
+                navMenu.classList.toggle('active');
+                mobileMenuBtn.innerHTML = navMenu.classList.contains('active') 
+                    ? '<i class="fas fa-times"></i>' 
+                    : '<i class="fas fa-bars"></i>';
+            });
+        }
+    }
+    
+    // ========== ИНСТРУКЦИЯ ПО ИСПОЛЬЗОВАНИЮ ВИДЕО ==========
+    
+    console.log('📹 ИНСТРУКЦИЯ ПО ИСПОЛЬЗОВАНИЮ ВИДЕО:');
+    console.log('1. Создайте папку "video" в той же директории, где находится этот HTML файл');
+    console.log('2. Поместите ваши видеофайлы в папку "video"');
+    console.log('3. Переименуйте видеофайлы:');
+    console.log('   - Для первого шале: chalet1.mp4');
+    console.log('   - Для второго шале: chalet2.mp4');
+    console.log('   - Для третьего шале: chalet3.mp4');
+    console.log('4. Если хотите использовать другие форматы, измените type в source теге:');
+    console.log('   - Для .webm: type="video/webm"');
+    console.log('   - Для .ogg: type="video/ogg"');
+    console.log('5. Рекомендуемые настройки видео:');
+    console.log('   - Формат: MP4 с кодеком H.264');
+    console.log('   - Размер: до 1920x1080 (Full HD)');
+    console.log('   - Длительность: 30-60 секунд');
+    
+    // ========== СЕКРЕТНЫЕ КОМАНДЫ ДЛЯ АДМИНА ==========
+    let adminMode = false;
+
+    document.addEventListener('keydown', (e) => {
+        if (e.ctrlKey && e.altKey && e.key === ']') {
+            e.preventDefault();
+            adminMode = !adminMode;
+            toggleAdminMode();
+        }
+        
+        if (e.ctrlKey && e.key === 'e') {
+            e.preventDefault();
+            exportBookingData();
+        }
+        
+        if (e.ctrlKey && e.key === 'i') {
+            e.preventDefault();
+            importBookingData();
+        }
+        
+        if (e.ctrlKey && e.altKey && e.key === 'c') {
+            e.preventDefault();
+            if (adminMode && window.chaletAdmin) {
+                const days = document.querySelectorAll('.calendar-day.available, .calendar-day.busy');
+                if (days[0] && days[0].style.cursor === 'pointer') {
+                    window.chaletAdmin.disableClickToggle();
+                } else {
+                    window.chaletAdmin.enableClickToggle();
+                }
+            }
+        }
+        
+        // НОВАЯ: Ctrl+Alt+S - Сохранить в Supabase
+        if (e.ctrlKey && e.altKey && e.key === 's') {
+            e.preventDefault();
+            saveCalendarState().then(success => {
+                if (success) {
+                    alert('✅ Календарь сохранен в Supabase!');
+                } else {
+                    alert('❌ Ошибка сохранения в Supabase!');
+                }
+            });
+        }
+        
+        // НОВАЯ: Ctrl+Alt+L - Загрузить из Supabase
+        if (e.ctrlKey && e.altKey && e.key === 'l') {
+            e.preventDefault();
+            loadCalendarState().then(success => {
+                if (success) {
+                    alert('✅ Календарь загружен из Supabase!');
+                } else {
+                    alert('ℹ️ Используются локальные данные или значения по умолчанию');
+                }
+            });
+        }
+        
+        // НОВАЯ: Ctrl+Alt+T - Тест подключения
+        if (e.ctrlKey && e.altKey && e.key === 't') {
+            e.preventDefault();
+            testSupabaseConnection().then(isConnected => {
+                if (isConnected) {
+                    alert('✅ Подключение к Supabase успешно!');
+                } else {
+                    alert('❌ Ошибка подключения к Supabase!');
+                }
+            });
+        }
+        
+        if (e.ctrlKey && e.altKey && e.key === 'r') {
+            e.preventDefault();
+            if (adminMode && window.chaletAdmin && window.chaletAdmin.manageCalendar) {
+                window.chaletAdmin.manageCalendar.reset();
+            }
+        }
+    });
+
+    if (window.location.search.includes('admin=chalet123')) {
+        adminMode = true;
+        toggleAdminMode();
+    }
+
+    function toggleAdminMode() {
+        if (adminMode) {
+            document.body.style.border = '3px solid #2ecc71';
+            console.log('🔧 Админ-режим активирован!');
+            
+            if (window.chaletAdmin && window.chaletAdmin.enableClickToggle) {
+                setTimeout(() => {
+                    window.chaletAdmin.enableClickToggle();
+                }, 100);
+            }
+            
+            const adminAlert = document.createElement('div');
+            adminAlert.id = 'adminAlert';
+            adminAlert.style.cssText = `
+                position: fixed;
+                top: 10px;
+                right: 10px;
+                background: #2ecc71;
+                color: white;
+                padding: 10px 20px;
+                border-radius: 5px;
+                z-index: 9999;
+                font-weight: bold;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            `;
+            adminAlert.innerHTML = '🔧 Админ-режим активирован<br><small>Кликайте по датам в календаре</small>';
+            document.body.appendChild(adminAlert);
+            
+            setTimeout(() => {
+                if (adminAlert.parentNode) {
+                    adminAlert.remove();
+                }
+            }, 5000);
+        } else {
+            document.body.style.border = '';
+            if (window.chaletAdmin && window.chaletAdmin.disableClickToggle) {
+                window.chaletAdmin.disableClickToggle();
+            }
+            const adminAlert = document.getElementById('adminAlert');
+            if (adminAlert) adminAlert.remove();
+        }
+    }
+
+    function exportBookingData() {
+        if (!adminMode) return;
+        
+        const data = {
+            houses: [
+                { name: 'Шале "Медвежье"', price: 15000, booked: ['2026-01-03', '2026-01-04', '2026-01-05', '2026-01-10', '2026-01-11', '2026-01-21', '2026-01-22', '2026-01-23'] },
+                { name: 'Шале "Лесное"', price: 8500, booked: ['2026-02-09', '2026-02-10', '2026-02-11', '2026-02-21', '2026-02-22', '2026-02-23'] },
+                { name: 'Шале "Тюленье"', price: 18000, booked: ['2026-01-15', '2026-03-04', '2026-03-05', '2026-03-10', '2026-03-11', '2026-03-21', '2026-03-22', '2026-03-23', '2026-04-08', '2026-04-09', '2026-04-10', '2026-04-21', '2026-04-22', '2026-04-23'] }
+            ],
+            exportDate: new Date().toISOString()
+        };
+        
+        const dataStr = JSON.stringify(data, null, 2);
+        const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+        
+        const exportFileDefaultName = `chalet-bookings-${new Date().toISOString().split('T')[0]}.json`;
+        
+        const linkElement = document.createElement('a');
+        linkElement.setAttribute('href', dataUri);
+        linkElement.setAttribute('download', exportFileDefaultName);
+        linkElement.click();
+        
+        console.log('📊 Данные бронирования экспортированы:', data);
+        alert('Данные бронирования успешно экспортированы!');
+    }
+
+    function importBookingData() {
+        if (!adminMode) return;
+        
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.json';
+        
+        input.onchange = e => {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            
+            reader.onload = event => {
+                try {
+                    const data = JSON.parse(event.target.result);
+                    console.log('📥 Данные бронирования импортированы:', data);
+                    alert(`Данные успешно импортированы!\nДомов: ${data.houses.length}\nДата экспорта: ${data.exportDate}`);
+                } catch (error) {
+                    alert('Ошибка при импорте данных бронирования!');
+                    console.error('Ошибка импорта:', error);
+                }
+            };
+            
+            reader.readAsText(file);
+        };
+        
+        input.click();
+    }
+
+    window.chaletAdmin = {
+        toggleDate: function(dateStr) {
+            if (!adminMode) {
+                console.warn('Админ-режим не активирован! Используйте Ctrl+Alt+]');
+                alert('Админ-режим не активирован! Используйте Ctrl+Alt+]');
+                return;
+            }
+            
+            const [year, month, day] = dateStr.split('-').map(Number);
+            const monthIndex = month - 1;
+            if (monthIndex >= 0 && monthIndex < calendarSlides.length) {
+                showCalendarSlide(monthIndex);
+                
+                setTimeout(() => {
+                    const currentSlide = calendarSlides[currentCalendarSlide];
+                    const calendarDays = currentSlide.querySelectorAll('.calendar-day');
+                    let found = false;
+                    
+                    calendarDays.forEach(dayElement => {
+                        if (dayElement.textContent.trim() === day.toString()) {
+                            found = true;
+                            if (dayElement.classList.contains('busy')) {
+                                dayElement.classList.remove('busy');
+                                dayElement.classList.add('available');
+                                dayElement.style.animation = 'pulse 0.5s';
+                                console.log(`✅ Дата ${dateStr} освобождена`);
+                            } else if (dayElement.classList.contains('available')) {
+                                dayElement.classList.remove('available');
+                                dayElement.classList.add('busy');
+                                dayElement.style.animation = 'pulse 0.5s';
+                                console.log(`❌ Дата ${dateStr} забронирована`);
+                            }
+                            
+                            saveCalendarState();
+                            
+                            setTimeout(() => {
+                                dayElement.style.animation = '';
+                            }, 500);
+                        }
+                    });
+                    
+                    if (!found) {
+                        console.warn(`Дата ${dateStr} не найдена в календаре`);
+                        alert(`Дата ${dateStr} не найдена в календаре`);
+                    }
+                }, 300);
+            } else {
+                console.warn(`Месяц ${month} не найден в слайдере`);
+                alert(`Месяц ${month} не найден в слайдере`);
+            }
+        },
+        
+        toggleDateByDay: function(dayNumber, month = 1) {
+            if (!adminMode) {
+                console.warn('Админ-режим не активирован!');
+                return;
+            }
+            
+            const formattedDate = `2026-${month.toString().padStart(2, '0')}-${dayNumber.toString().padStart(2, '0')}`;
+            this.toggleDate(formattedDate);
+        },
+        
+        getBookings: function() {
+            if (!adminMode) {
+                console.warn('Админ-режим не активирован!');
+                return null;
+            }
+            
+            let totalBusyDays = 0;
+            let totalAvailableDays = 0;
+            
+            calendarSlides.forEach(slide => {
+                const busyDays = slide.querySelectorAll('.calendar-day.busy').length;
+                const availableDays = slide.querySelectorAll('.calendar-day.available').length;
+                totalBusyDays += busyDays;
+                totalAvailableDays += availableDays;
+            });
+            
+            const totalDays = totalBusyDays + totalAvailableDays;
+            const occupancyRate = totalDays > 0 ? Math.round((totalBusyDays / totalDays) * 100) : 0;
+            
+            return {
+                totalBookings: totalBusyDays,
+                availableDays: totalAvailableDays,
+                occupancyRate: occupancyRate + '%',
+                months: calendarSlides.length
+            };
+        },
+        
+        enableClickToggle: function() {
+            if (!adminMode) {
+                console.warn('Админ-режим не активирован!');
+                return;
+            }
+            
+            calendarSlides.forEach((slide, slideIndex) => {
+                const calendarDays = slide.querySelectorAll('.calendar-day.available, .calendar-day.busy');
+                calendarDays.forEach(day => {
+                    day.style.cursor = 'pointer';
+                    day.title = 'Кликните для изменения статуса (админ)';
+                    
+                    const newDay = day.cloneNode(true);
+                    day.parentNode.replaceChild(newDay, day);
+                    
+                    newDay.addEventListener('click', async function(e) {
+                        if (!adminMode) return;
+                        
+                        e.stopPropagation();
+                        
+                        // Сохраняем старый статус для отмены
+                        const oldStatus = this.classList.contains('busy') ? 'busy' : 
+                                       this.classList.contains('available') ? 'available' : null;
+                        
+                        // Меняем статус
+                        if (this.classList.contains('busy')) {
+                            this.classList.remove('busy');
+                            this.classList.add('available');
+                        } else if (this.classList.contains('available')) {
+                            this.classList.remove('available');
+                            this.classList.add('busy');
+                        }
+                        
+                        // Анимация
+                        this.style.animation = 'pulse 0.3s';
+                        setTimeout(() => {
+                            this.style.animation = '';
+                        }, 300);
+                        
+                        // НЕМЕДЛЕННО сохраняем в Supabase
+                        try {
+                            const success = await saveCalendarState();
+                            
+                            if (!success) {
+                                // Если сохранение не удалось - откатываем изменение
+                                this.classList.remove('available', 'busy');
+                                if (oldStatus) {
+                                    this.classList.add(oldStatus);
+                                }
+                                showNotification('Ошибка сохранения! Изменение отменено.', 'error');
+                            } else {
+                                showNotification('Изменение сохранено в облако!', 'success');
+                            }
+                        } catch (error) {
+                            console.error('Ошибка при сохранении:', error);
+                            showNotification('Ошибка сети. Проверьте подключение.', 'error');
+                        }
+                    });
+                });
+            });
+            
+            console.log('🖱️ Клик-режим для календаря 2026 активирован');
+            alert('Клик-режим активирован! Теперь можно кликать по датам для изменения статуса. Изменения сохраняются автоматически в Supabase.');
+        },
+        
+        disableClickToggle: function() {
+            const allCalendarDays = document.querySelectorAll('.calendar-day');
+            allCalendarDays.forEach(day => {
+                day.style.cursor = '';
+                day.title = '';
+                
+                const newDay = day.cloneNode(true);
+                day.parentNode.replaceChild(newDay, day);
+            });
+            
+            console.log('🖱️ Клик-режим для календаря отключен');
+        },
+        
+        manageCalendar: {
+            exportData: function() {
+                if (!adminMode) {
+                    console.warn('Админ-режим не активирован!');
+                    return;
+                }
+                
+                const calendarState = JSON.parse(localStorage.getItem('chalet_calendar_2026_backup') || '{}');
+                const dataStr = JSON.stringify(calendarState, null, 2);
+                const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+                
+                const exportFileDefaultName = `chalet-calendar-backup-${new Date().toISOString().split('T')[0]}.json`;
+                
+                const linkElement = document.createElement('a');
+                linkElement.setAttribute('href', dataUri);
+                linkElement.setAttribute('download', exportFileDefaultName);
+                linkElement.click();
+                
+                console.log('💾 Данные календаря экспортированы:', calendarState);
+                alert('Данные календаря успешно экспортированы!');
+            },
+            
+            importData: function() {
+                if (!adminMode) {
+                    console.warn('Админ-режим не активирован!');
+                    return;
+                }
+                
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.json';
+                
+                input.onchange = e => {
+                    const file = e.target.files[0];
+                    const reader = new FileReader();
+                    
+                    reader.onload = event => {
+                        try {
+                            const importedData = JSON.parse(event.target.result);
+                            localStorage.setItem('chalet_calendar_2026_backup', JSON.stringify(importedData));
+                            
+                            loadCalendarFromLocalStorage();
+                            
+                            console.log('📥 Данные календаря импортированы:', importedData);
+                            alert('Данные календаря успешно импортированы и применены!');
+                        } catch (error) {
+                            alert('Ошибка при импорте данных! Проверьте формат файла.');
+                            console.error('Ошибка импорта:', error);
+                        }
+                    };
+                    
+                    reader.readAsText(file);
+                };
+                
+                input.click();
+            },
+            
+            reset: function() {
+                if (!adminMode) {
+                    console.warn('Админ-режим не активирован!');
+                    return;
+                }
+                
+                if (confirm('Вы уверены, что хотите сбросить календарь к значениям по умолчанию? Это действие нельзя отменить.')) {
+                    localStorage.removeItem('chalet_calendar_2026_backup');
+                    location.reload();
+                }
+            },
+            
+            stats: function() {
+                if (!adminMode) {
+                    console.warn('Админ-режим не активирован!');
+                    return;
+                }
+                
+                const calendarState = JSON.parse(localStorage.getItem('chalet_calendar_2026_backup') || '{}');
+                const stats = window.chaletAdmin.getBookings();
+                
+                let message = `📊 Статистика календаря:\n\n`;
+                message += `Всего забронировано дней: ${stats.totalBookings}\n`;
+                message += `Свободных дней: ${stats.availableDays}\n`;
+                message += `Загруженность: ${stats.occupancyRate}\n`;
+                message += `Месяцев в календаре: ${stats.months}\n`;
+                
+                if (calendarState.lastUpdated) {
+                    const lastUpdated = new Date(calendarState.lastUpdated);
+                    message += `\nПоследнее обновление: ${lastUpdated.toLocaleString('ru-RU')}`;
+                }
+                
+                message += `\n\n🔧 Supabase статус: ${supabase ? 'Подключен' : 'Не подключен'}`;
+                
+                alert(message);
+                console.log('📊 Статистика календаря:', stats);
+            },
+            
+            save: function() {
+                if (!adminMode) {
+                    console.warn('Админ-режим не активирован!');
+                    return;
+                }
+                
+                saveCalendarState();
+                alert('Состояние календаря сохранено в Supabase!');
+            },
+            
+            load: function() {
+                if (!adminMode) {
+                    console.warn('Админ-режим не активирован!');
+                    return;
+                }
+                
+                const loaded = loadCalendarState();
+                if (loaded) {
+                    alert('Состояние календаря загружено из Supabase!');
+                } else {
+                    alert('Сохраненное состояние календаря не найдено!');
+                }
+            }
+        }
+    };
+
+    console.log('🚀 Секретные команды для администратора Шале-Тюлень:');
+    console.log('1. Нажмите Ctrl + Alt + ] для активации админ-режима');
+    console.log('2. В админ-режиме кликайте по датам в календаре 2026 для изменения статуса');
+    console.log('3. В консоли используйте chaletAdmin.toggleDate("2026-01-03") для изменения конкретной даты');
+    console.log('4. Календарь 2026: Январь-Апрель с возможностью пролистывания');
+    console.log('5. Ctrl+Alt+C - включить/выключить клик-режим');
+    console.log('6. Ctrl+Alt+S - сохранить календарь в Supabase');
+    console.log('7. Ctrl+Alt+L - загрузить календарь из Supabase');
+    console.log('8. Ctrl+Alt+T - тест подключения к Supabase');
+    console.log('9. Ctrl+Alt+R - сброс календаря к значениям по умолчанию');
+    console.log('10. Состояние календаря сохраняется автоматически в Supabase');
+    console.log('11. Добавьте ?admin=chalet123 к URL для автоматической активации');
+    console.log('\n📹 ВИДЕО ИНСТРУКЦИЯ:');
+    console.log('1. Создайте папку "video" рядом с этим HTML файлом');
+    console.log('2. Добавьте видеофайлы: chalet1.mp4, chalet2.mp4, chalet3.mp4');
+    console.log('3. Нажмите на кнопку "Смотреть видео" в секции "Наши шале"');
+
+    // ============================================
+    // ТЕСТОВЫЕ КОМАНДЫ ДЛЯ SUPABASE
+    // ============================================
+    
+    // Обновляем админ-консоль
+    console.log(`
+    🚀 НОВЫЕ КОМАНДЫ SUPABASE:
+    
+    Ctrl+Alt+S - Сохранить календарь в Supabase
+    Ctrl+Alt+L - Загрузить календарь из Supabase  
+    Ctrl+Alt+T - Тест подключения к Supabase
+    Ctrl+Alt+C - Вкл/выкл клик-режим
+    Ctrl+Alt+R - Сброс календаря
+    
+    🔧 Настройки Supabase:
+    URL: ${CHALET_SUPABASE_CONFIG.url}
+    Ключ: ${CHALET_SUPABASE_CONFIG.anonKey.substring(0, 20)}...
+    `);
+
+    // Инициализация при загрузке
+    document.addEventListener('DOMContentLoaded', () => {
+        console.log('Сайт "Шале-Тюлень" загружен!');
+        
+        initCalendar2026();
+        
+        // Загружаем данные из Supabase при загрузке страницы
+        setTimeout(async () => {
+            const isLoaded = await loadCalendarState();
+            console.log(isLoaded ? '📅 Состояние календаря загружено из Supabase' : '📅 Используются значения календаря по умолчанию');
+        }, 500);
+        
+        document.querySelectorAll('.fade-in').forEach((el, index) => {
+            el.style.animationDelay = `${index * 0.1}s`;
+        });
+        
+        window.addEventListener('beforeunload', function() {
+            if (adminMode) {
+                saveCalendarState();
+            }
+        });
+        
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('calendar-day') && e.target.classList.contains('available')) {
+                const dayNumber = e.target.textContent.trim();
+                const monthElement = e.target.closest('.calendar-slide');
+                const monthName = monthElement.querySelector('.month-name').textContent;
+                
+                const slides = Array.from(document.querySelectorAll('.calendar-slide'));
+                const slideIndex = slides.indexOf(monthElement);
+                const monthNumber = slideIndex + 1;
+                
+                alert(`Вы выбрали дату: ${dayNumber} ${monthName}\n\nПозвоните нам для бронирования:\n📞 8 (913) 150-35-39\n\nИли напишите в WhatsApp:\n💬 +7 (913) 150-35-39`);
+                
+                document.querySelector('#booking').scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    });
+    </script>
+</body>
+</html>
